@@ -10,7 +10,7 @@ abstract class Controller implements HasMiddleware
     public static function middleware(): array
     {
         return [
-            new Middleware('auth', except: ['index', 'createUser']),
+            new Middleware('auth', except: ['index', 'createUser', 'loginUser']),
         ];
     }
 }

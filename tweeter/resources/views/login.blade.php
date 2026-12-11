@@ -8,6 +8,9 @@
         @fonts
         <script src="https://cdn.tailwindcss.com"></script>
         <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+        
+        <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+        <script src="{{ asset('js/login_register.js') }}"></script>
     </head>
     <body class="min-h-screen bg-teal-50 text-slate-900 antialiased">
         <main class="flex min-h-screen flex-col items-center justify-center px-6 py-12">

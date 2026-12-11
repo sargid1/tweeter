@@ -9,11 +9,9 @@ Route::get('/', function () {
     return view('login');
 });
 
-Route::get('/login', function () {
-    return view('login');
-});
-
 Route::post('/logout', [TweetUserController::class, 'logoutUser']);
+
+Route::post('/services/login', [TweetUserController::class, 'loginUser']);
 
 Route::post('/services/register', [TweetUserController::class, 'createUser']);
     // return response()->json([

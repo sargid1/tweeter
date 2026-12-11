@@ -7,6 +7,7 @@ use App\Models\TweetPost;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Auth;
 use Throwable;
 
 class UserService extends BaseService
@@ -32,6 +33,10 @@ class UserService extends BaseService
         'profile'
     ];
 
+    public function loginUser(array $credentials): bool
+    {
+        return Auth::attempt($credentials);
+    }
     
     public function createOrUpdateUser(array $userData): TweetUser
     {

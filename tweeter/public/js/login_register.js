@@ -1,4 +1,3 @@
-
     $(function () {
         function showSuccessPrompt(message) {
             $('#success-toast-message').text(message);
@@ -33,9 +32,8 @@
                         showSuccessPrompt(response.message);
                         // Optionally, you can redirect the user after a short delay
                         setTimeout(function () {
-                            console.log(response);
-                            // window.location.href = '/dashboard'; // Redirect to dashboard or any other page
-                        }, 2000); // 2 seconds delay
+                            window.location.href = '/dashboard'; // Redirect to dashboard or any other page
+                        }, 1000); // 1 second delay
                     } else {
                         console.error('Unexpected response code:', response.code + response.message);
                     }
@@ -44,7 +42,34 @@
                     console.error('Error:', response.responseText);
                 }
             });
-        })
-        
+        });
+
+        $('#login-form').on('submit', function (event) {
+            event.preventDefault();
+            formData = $(this).serialize();
+            $.ajax({
+                url: '/services/login',
+                type: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                dataType: 'json',                // Expects JSON back from the server
+                data: formData,  
+                success: function(response) {
+                    if (response.code === 200) {
+                        setTimeout(function () {
+                            console.log(response);
+                            window.location.href = '/dashboard'; // Redirect to dashboard or any other page
+                        }, 1000); // 1 second delay
+                    } else {
+                        console.error('Unexpected response code:', response.code + response.message);
+                    }
+                },
+                error: function(response) {
+                    console.error('Error:', response.responseText);
+                }
+            });
+        });
     });
     

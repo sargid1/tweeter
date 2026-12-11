@@ -5,11 +5,32 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\UserService;
 use App\Http\Requests\CreateUserRequest;
+use App\Http\Requests\LoginRequest;
 use Illuminate\Support\Facades\Auth;
 
 class TweetUserController extends Controller
 {
     public function __construct(protected UserService $userService) {}
+
+    public function loginUser(LoginRequest $login_request)
+    {
+        $user = $this->userService->loginUser($login_request->validated());
+
+        if (!$user) {
+            return response()->json([
+                'message' => 'Invalid email or password.',
+                'code'    => 401
+            ], 401);
+        }
+
+        $login_request->session()->regenerate();
+
+        return response()->json([
+            'message' => 'Login successful!',
+            'code'    => 200,
+            'user'    => Auth::user(),
+        ], 200);
+    }
 
     public function createUser(CreateUserRequest $request)
     {
@@ -54,10 +75,10 @@ class TweetUserController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => 'Logged out successfully.',
-                'redirect' => '/login',
+                'redirect' => '/',
             ]);
         }
 
-        return redirect('/login');
+        return redirect('/');
     }
 }
