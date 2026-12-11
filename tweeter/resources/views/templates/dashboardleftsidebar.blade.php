@@ -44,11 +44,11 @@
 
                 <button type="button" data-action="open-post" class="mt-5 rounded-full bg-sky-500 px-6 py-3.5 text-lg font-bold text-white shadow-sm transition hover:bg-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-200">Post</button>
 
-                <div id="profile" class="mt-auto flex items-center gap-3 rounded-full p-3 hover:bg-slate-100">
+                <div id="profile" class="mt-auto flex items-center gap-2 p-2 hover:bg-slate-100">
                     <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">AM</div>
                     <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-bold">Alex Morgan</p>
-                        <p class="truncate text-sm text-slate-500">@alexmorgan</p>
+                        <p class="truncate text-sm font-bold">{{ auth()->user()->firstname }} {{ auth()->user()->lastname }}</p>
+                        <p class="truncate text-sm text-slate-500">{{ auth()->user()->email }}</p>
                     </div>
                     <form method="POST" action="{{ url('/logout') }}">
                         @csrf

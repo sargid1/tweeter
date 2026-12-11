@@ -46,11 +46,72 @@
             >
         </div>
 
+        <div>
+            <label for="firstname" class="mb-2 block text-sm font-medium text-slate-700">First Name</label>
+            <input
+                id="firstname"
+                name="firstname"
+                type="text"
+                autocomplete="firstname"
+                required
+                class="block w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10"
+                placeholder="Enter your first name"
+            >
+        </div>
+        <div>
+            <label for="lastname" class="mb-2 block text-sm font-medium text-slate-700">Last Name</label>
+            <input
+                id="lastname"
+                name="lastname"
+                type="text"
+                autocomplete="lastname"
+                required
+                class="block w-full rounded-lg border border-slate-300 px-4 py-3 text-sm outline-none transition placeholder:text-slate-400 focus:border-sky-500 focus:ring-4 focus:ring-sky-500/10"
+                placeholder="Enter your last name"
+            >
+        </div>
+
         <button type="submit" class="w-full rounded-lg bg-sky-600 px-4 py-3 text-sm font-semibold text-white transition hover:bg-sky-700 focus:outline-none focus:ring-4 focus:ring-sky-500/30">
             Submit
         </button>
     </form>
 
     <p class="mt-6 text-center text-xs text-slate-500">Your conversations are waiting.</p>
+
+
+    <!-- Success toast notification -->
+    <div id="success-toast" class="hidden fixed bottom-5 right-5 z-50 flex items-center w-full max-w-sm p-4 text-gray-800 bg-white border border-emerald-200 rounded-xl shadow-lg transition-opacity duration-300" role="alert">
+    <div class="inline-flex items-center justify-center w-8 h-8 text-emerald-600 bg-emerald-100 rounded-lg shrink-0">
+        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
+        <path fill-rule="evenodd" d="M16.704 4.153a.75.75 0 01.143 1.052l-8 10.5a.75.75 0 01-1.127.075l-4.5-4.5a.75.75 0 011.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 011.05-.143z" clip-rule="evenodd" />
+        </svg>
+    </div>
+    <div id="success-toast-message" class="ms-3 text-sm font-medium">
+        Saved successfully!
+    </div>
+    <button type="button" id="close-toast" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-700 rounded-lg p-1.5 inline-flex items-center justify-center h-8 w-8" aria-label="Close">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        </svg>
+    </button>
+    </div>
+
+    <!-- Error toast notification -->
+    <div id="alert-toast" class="hidden fixed bottom-5 right-5 -translate-x-1/2 z-50 flex items-center w-[calc(100%-2rem)] max-w-sm p-4 text-gray-800 bg-white border rounded-xl shadow-lg" role="alert">
+        <!-- Icon Wrapper -->
+        <div id="alert-toast-icon" class="inline-flex items-center justify-center w-8 h-8 rounded-lg shrink-0"></div>
+
+        <!-- Message Text -->
+        <div id="alert-toast-message" class="ms-3 text-sm font-medium"></div>
+
+        <!-- Close Button -->
+        <button type="button" id="close-toast" class="ms-auto -mx-1.5 -my-1.5 bg-white text-gray-400 hover:text-gray-700 rounded-lg p-1.5 inline-flex items-center justify-center h-8 w-8" aria-label="Close">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+        </button>
+    </div>
+
+
 
     

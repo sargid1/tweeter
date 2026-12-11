@@ -15,7 +15,7 @@
         </div>
     @endif
 
-    <form method="POST" action="{{ url('/login') }}" class="space-y-5">
+    <form id="login-form" method="POST" action="" class="space-y-5">
         @csrf
 
         <div>
