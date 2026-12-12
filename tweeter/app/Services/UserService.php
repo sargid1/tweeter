@@ -40,14 +40,14 @@ class UserService extends BaseService
     
     public function createOrUpdateUser(array $userData): TweetUser
     {
-
         try {
             return DB::transaction(function () use ($userData) {
                 $this->md5_sum = $this->buildMd5sum($userData, $this->md5_fields);
                 $user_id = TweetUser::updateOrCreate(
                     [
                         'email' => strtolower($userData['email']),
-                        'user_id' => $userData['user_id'] ?? null
+                        'user_id' => $userData['user_id'] ?? null,
+                        'md5_sum' => $this->md5_sum,
                     ],
                     [
                         'email' => strtolower($userData['email']),
