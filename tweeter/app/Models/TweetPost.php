@@ -4,8 +4,13 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Database\Eloquent\Casts\Attribute;
+use App\Models\TweetUser;
+use App\Models\TweetPostLike;
+use App\Models\TweetPostComment;
 
 class TweetPost extends Model
 {
@@ -20,6 +25,9 @@ class TweetPost extends Model
     // 3. Auto-incrementing integer key settings (default is true & 'int')
     public $incrementing = true;
     protected $keyType = 'int';
+    
+    // Exposes 'time_ago' automatically when converted to JSON or array
+    protected $appends = ['time_ago'];
 
     protected $fillable = [
         'user_id',
@@ -37,8 +45,14 @@ class TweetPost extends Model
             'updated_at' => 'datetime',
         ];
     }
-    
 
+    protected function timeAgo(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->created_at?->diffForHumans(),
+        );
+    }
+    
     public function comments(): HasMany
     {
         return $this->hasMany(TweetPostComment::class, 'post_id', 'post_id');

@@ -16,19 +16,22 @@ Route::post('/services/login', [TweetUserController::class, 'loginUser']);
 Route::post('/services/register', [TweetUserController::class, 'createUser']);
 
 // Tweet routes
-Route::post('/services/createTweet', [TweetController::class, 'createTweet']);
+Route::post('/services/createOrUpdateTweet', [TweetController::class, 'createOrUpdateTweet']);
     // return response()->json([
     //     'success'  => 200,
     //     'data' => $email,
     // ]);
 
+Route::post('/services/hideOrDeleteTweet', [TweetController::class, 'hideOrDeleteTweet']);
 Route::get('/services/getAllTweets', [TweetController::class, 'getAllTweets']);
+Route::get('/services/getUserTweets', [TweetController::class, 'getUserTweets']);
 
 
 Route::get('register', function () {
     return view('register');
 });
-Route::get('/profile', function () {
+
+Route::get('profile/{user_id}', function () {
     return view('profile');
 });
 

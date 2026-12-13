@@ -13,35 +13,51 @@
         const postError = document.getElementById('post-error');
         const replyForm = document.getElementById('reply-form');
         const replyText = document.getElementById('reply-text');
+        const segments = window.location.pathname.split('/').filter(Boolean);
+        
+        // /profile/9 URL if /dashboard/ default null
+        // segments[0] is "profile"
+        // segments[1] is "9"
+        const profile_user_id = segments[1] || null;
+
         let replyTarget = null;
         let selectedImage = '';
 
+        // Fetching tweets for lazy loading
+        let offset = 0;
+        const limit = 5;
+        let isLoading = false;
+        let hasMore = true;
+        let hasTriggered = false
+        let lastScrollTop = 0; // Track previous scroll position
+
         // Body on load, fetch initial data
-        $.ajax({
-            url: '/services/getAllTweets', // e.g., '/tweets'
-            type: 'GET',
-            dataType: 'json',
-            data: {
-                limit: 5,
-                offset: 0
-            },
-            success: function(response) {
-                console.log('Data received:', response);
-                
-                // Example: Loop through the returned items and render them
-                // $.each(response.data, function(index, item) { ... });
-            },
-            error: function(xhr) {
-            console.error('Failed to load initial data:', xhr.responseText);
-            }
-        });
+        loadTweets(profile_user_id);
 
+        // Trigger load when scrolling within 200px of the bottom
+        $(window).on('scroll', function () {
+                const currentScrollTop = $(this).scrollTop();
+                const isNearBottom = currentScrollTop + $(window).height() >= $(document).height() - 200;
 
+                // 1. Check if scrolling downward
+                if (currentScrollTop > lastScrollTop) {
+                    if (isNearBottom && !hasTriggered) {
+                        loadTweets();
+                        hasTriggered = true; // Lock immediately so it fires only once
+                    }
+                }
+
+                // 2. Reset the lock once the user leaves the bottom zone (e.g. scrolls up or new items load)
+                if (!isNearBottom) {
+                    hasTriggered = false;
+                }
+
+                lastScrollTop = currentScrollTop <= 0 ? 0 : currentScrollTop;
+            });
+        
         // Create a new post or Edit an existing one
         $('#post-form').on('submit', function (event) {
             event.preventDefault();
-            var fullname;
-            var email;
             const content = post_text.value.trim();
             if (!content && !selectedImage) {
                 postError.textContent = 'Write something or add an image before posting.';
@@ -49,26 +65,20 @@
                 return;
             }
 
-            const existing = postId.value
+            const post_element = postId.value
                 ? feed.querySelector(`[data-post-id="${CSS.escape(postId.value)}"]`)
                 : null;
-
-            // Edit post
-            if (existing) {
-                existing.querySelector('[data-post-text]').textContent = content;
-                // setpost_image(existing, selectedImage);
-
-            // Create new post
-            } else {
+            const post_id = post_element ? post_element.dataset.postId : null;
                 
                 event.preventDefault();
                 let formData = new FormData(this);
 
                 // 2. Append extra key-value pairs using .append() instead of '+='
                 formData.append('status', 1);
+                formData.append('post_id', post_id);
                 
                 $.ajax({
-                    url: '/services/createTweet',
+                    url: '/services/createOrUpdateTweet',
                     type: 'POST',
                     headers: {
                         'Accept': 'application/json',
@@ -77,41 +87,17 @@
                     dataType: 'json',                // Expects JSON back from the server
                     processData: false, // <-- ADD THIS: Prevents jQuery from processing FormData into a string
                     contentType: false,
-                    data: formData,  
+                    data: formData,
+                    
                     success: function(response) {
                         if (response.code === 200) {
-                            fullname = $('#tweet_fullname').text();
-                            email = $('#tweet_email').text();
-                            // const email = $('#tweet_email').text();
-
-                            const $post = $($('#post-template').prop('content').firstElementChild).clone();
-                            // 2. Set the data-* attributes on the outer post wrapper
-                            $post.attr({
-                                'data-post-id': `post-${Date.now()}`,
-                                'data-own': 'true',
-                                'data-author-name': fullname,
-                                'data-author-handle': email,
-                                'data-following': 'false',
-                                'data-liked': 'false',
-                                'data-likes': '0'
-                            });
-
-                            // 3. Update the visible text inside the inner spans
-                            $post.find('[data-author]').text(fullname); // Updates the "Alex Morgan" span');
-                            $post.find('[data-author] + span').text('@' + email); // Updates the @alexmorgan span next to it
-
-                            // 4. Update the remaining fields
-                            $post.find('[data-post-text]').text(content);
-                            $post.find('[data-menu] [data-action="follow"]').text('Follow @' + email);
-                            console.log('Response Post Image:', response.tweet.post_image); // Log the post_image from the response
-                            if (response.tweet.post_image) {
-                                $post.find('[data-post-image]').attr('src', '/storage/' + response.tweet.post_image);
-                                $post.find('[data-image-wrap]').removeClass('hidden').show();
+                            const $post = buildPostElement(response.tweet, content);
+                            const $existing = $(`#feed [data-post-id="${response.tweet.post_id}"]`);
+                            if ($existing.length) {
+                                $existing.replaceWith($post);
                             } else {
-                                $post.find('[data-image-wrap]').addClass('hidden');
+                                $('#feed').prepend($post);
                             }
-
-                            $('#feed').prepend($post);
                         } else {
                             console.error('Unexpected response code:', response.code + response.message);
                         }
@@ -120,11 +106,113 @@
                         console.error('Error:', response.responseText);
                     }
                 });
-            }
+            // }
 
             hideModal(postModal);
             resetPostForm();
         });
+
+        function loadTweets(profile_user_id) {
+            var url = '/services/getAllTweets';
+            var data = {
+                offset: offset,
+                limit: limit
+            }
+            if (!hasMore) {
+                return;
+            }
+
+            if (profile_user_id) {
+                url = '/services/getUserTweets';
+                data.user_id = profile_user_id;
+            }
+
+
+            // $('#loading-spinner').show();
+            $.ajax({
+                url: url, // e.g., '/tweets'
+                type: 'GET',
+                data: data,
+                success: function(response) {
+                    offset += response.tweets.length;
+                    if (response.tweets.length < limit) {
+                        hasMore = false;
+                    }
+                    $.each(response.tweets, function(index, tweet) {
+                        const $tweetElement = buildPostElement(tweet);
+                        $('#feed').append($tweetElement);
+                    });
+                },
+                error: function(xhr) {
+                    console.error('Failed to load initial data:', xhr.responseText);
+                }
+            });
+        }
+
+        function buildPostElement(response) {
+            
+            var fullname = response.user.firstname + ' ' + response.user.lastname;
+            var email = response.user.email;
+
+            const $clone = $($('#post-template').prop('content').firstElementChild).clone();
+            // 2. Set the data-* attributes on the outer post wrapper
+            $clone.attr({
+                // 'data-post-id': `post-${Date.now()}`,
+                'data-post-id': response.post_id,
+                'data-own': 'true',
+                'data-author-name': fullname,
+                'data-author-handle': email,
+                'data-following': 'false',
+                'data-liked': 'false',
+                'data-likes': '0',
+            });
+
+            // 3. Update the visible text inside the inner spans
+            $clone.find('[data-author]').text(fullname); // Updates the "Alex Morgan" span');
+            $clone.find('[data-author] + span').text('@' + email); // Updates the @alexmorgan span next to it
+
+            // 4. Update the remaining fields
+            $clone.find('[data-post-text]').text(response.post_text);
+            $clone.find('[data-menu] [data-action="follow"]').text('Follow @' + email);
+            $clone.find('[data-post-posted]').text(response.time_ago);
+            // console.log('Response Post Image:', response.post_image); // Log the post_image from the response
+            if (response.post_image) {
+                $clone.find('[data-post-image]').attr('src', '/storage/' + response.post_image);
+                $clone.find('[data-image-wrap]').removeClass('hidden').show();
+            } else {
+                $clone.find('[data-image-wrap]').addClass('hidden');
+            }
+             return $clone;
+        }
+
+        function hideOrDeletePost(post_id, post_text, status = 2) {
+            $.ajax({
+                url: '/services/hideOrDeleteTweet',
+                type: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                dataType: 'json',
+                data: {
+                    post_text: post_text,
+                    post_id: post_id,
+                    status: status
+                },
+                
+                success: function(response) {
+                    if (response.code === 200) {
+                        return true;
+                    } else {
+                        console.error('Unexpected response code:', response.code + response.message);
+                        return false;
+                    }
+                },
+                error: function(response) {
+                    console.error('Error:', response.responseText);
+                }
+            });
+        }
 
 
         function showModal(modal) {
@@ -212,7 +300,9 @@
                 openPostModal();
             } else if (action === 'close-modal') {
                 hideModal(actionButton.closest('#post-modal, #reply-modal'));
+                $('#remove_image').val(0);
             } else if (action === 'remove-image') {
+                $('#remove_image').val(1);
                 selectedImage = '';
                 post_image.value = '';
                 post_preview.removeAttribute('src');
@@ -244,7 +334,15 @@
                 actionButton.textContent = `${following ? 'Unfollow' : 'Follow'} ${post.dataset.authorHandle}`;
                 closeMenus();
             } else if (action === 'hide' || action === 'delete') {
-                post.remove();
+                var status = (action === 'hide') ? 2 : 3;
+                var post_id = `${post.dataset.postId}`;
+                var post_text = `${post.querySelector('[data-post-text]').textContent}`;
+                hideOrDeletePost(post_id, post_text, status);
+                
+                if (hideOrDeletePost) {
+                    // Delete or Hide
+                    post.remove();
+                }
             }
         });
 

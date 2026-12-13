@@ -32,7 +32,7 @@
                         <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 2 2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2Z" /></svg>
                         Premium
                     </a> --}}
-                    <a href="#profile" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
+                    <a href="/profile/{{ auth()->user()->user_id }}" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
                         <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
                         Profile
                     </a>
@@ -72,6 +72,7 @@
                             <div id="post-preview-wrap" class="relative mt-3 hidden overflow-hidden rounded-2xl border border-slate-200">
                                 <img id="post_preview" name="post_preview" alt="Selected image preview" class="max-h-96 w-full object-cover">
                                 <button type="button" data-action="remove-image" class="absolute right-2 top-2 rounded-full bg-slate-950/75 px-3 py-1 text-sm font-semibold text-white hover:bg-slate-950">Remove image</button>
+                                <input type="hidden" id="remove_image" name="remove_image" value="0">
                             </div>
                         </div>
                     </div>
@@ -103,12 +104,12 @@
             </section>
         </div>
 
-        <template id="post-template">
+        <template id="post-template" data-post-id>
             <article data-post class="relative border-b border-slate-200 px-4 py-4 transition hover:bg-slate-50/60">
                 <div class="flex gap-3"><div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">AM</div>
                     <div class="min-w-0 flex-1">
                         <div class="flex items-start justify-between gap-3">
-                            <p class="truncate text-sm"><span data-author class="font-bold">Alex Morgan</span> <span class="text-slate-500">@alexmorgan</span> <span class="text-slate-400">·</span> <time class="text-slate-500">Just now</time></p>
+                            <p class="truncate text-sm"><span data-author class="font-bold">Alex Morgan</span> <span class="text-slate-500">@alexmorgan</span> <span class="text-slate-400">·</span> <time data-post-posted class="text-slate-500">Just now</time></p>
                             <div class="relative">
                                 <button type="button" data-action="options" class="rounded-full p-2 text-slate-500 hover:bg-sky-100 hover:text-sky-600" aria-label="Post options" aria-expanded="false"><svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
                                 <div data-menu class="absolute right-0 top-10 z-10 hidden w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">

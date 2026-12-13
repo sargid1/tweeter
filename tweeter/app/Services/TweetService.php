@@ -24,7 +24,6 @@ class TweetService extends BaseService
     // Fields that prone to updates
     private array $md5_fields = [
         'post_text',
-        'post_image',
         'status'
     ];
     /**
@@ -35,61 +34,88 @@ class TweetService extends BaseService
         //
     }
 
-    public function getAllTweets(int $limit = 5, int $offset = 0): Collection
+    public function getAllTweets(array $tweetSettings): Collection
     {
-        return TweetPost::orderBy('created_at', 'desc')
-            ->offset($offset)
-            ->limit($limit)
-            ->get();
-    }
-
-    public function getUserTweets(int $user_id, int $limit = 5, int $offset = 0): Collection
-    {
-        return TweetPost::where('user_id', $user_id)
+        return TweetPost::with('user:user_id,email,firstname,lastname,profile')
+            ->where('status', 1)
             ->orderBy('created_at', 'desc')
-            ->offset($offset)
-            ->limit($limit)
+            ->offset($tweetSettings['offset'])
+            ->limit($tweetSettings['limit'])
             ->get();
     }
 
-    public function createTweet(array $tweetData, ?UploadedFile $image = null): TweetPost
+    public function getUserTweets(array $tweetSettings): Collection
+    {
+        return TweetPost::with('user:user_id,email,firstname,lastname,profile')
+            ->where('user_id', $tweetSettings['user_id'])
+            ->orderBy('created_at', 'desc')
+            ->offset($tweetSettings['offset'])
+            ->limit($tweetSettings['limit'])
+            ->get();
+    }
+
+    public function createOrUpdateTweet(array $tweetData, ?UploadedFile $image = null): TweetPost
     {
         try {
             return DB::transaction(function () use ($tweetData, $image) {
                 $imagePath = null;
-                if ($image) {
-                    // Saves to storage/app/public/tweets/filename.jpg
-                    // Returns "tweets/filename.jpg"
-                    $imagePath = $image->store('tweets', 'public');
-                }
-
-                $tweetData['post_image'] = $imagePath ?? null;
+                $isImageRemoved = (int) $tweetData['remove_image'];
+                $post_id = (int) $tweetData['post_id'] ?? null;
 
                 $this->md5_sum = $this->buildMd5sum($tweetData, $this->md5_fields);
                 $this->user_id = Auth::id();
 
+                $createorUpdateData = [
+                        'user_id' => $this->user_id,
+                        'post_text' => $tweetData['post_text'] ?? null,
+                        'status' => $tweetData['status'] ?? 1,
+                        'md5_sum' => $this->md5_sum
+                ];
+                
+                // If theres image from form input then save
+                if ($image) {
+                    // Saves to storage/app/public/tweets/filename.jpg
+                    // Returns "tweets/filename.jpg"
+                    $imagePath = $image->store('tweets', 'public');
+                    $createorUpdateData['post_image'] = $imagePath;
+
+                // If removed image during update then set it to null if not dont update post_image
+                } else if (!empty($isImageRemoved) && $isImageRemoved === 1) {
+                    $createorUpdateData['post_image'] = $imagePath;
+                }
 
                 $post_id = TweetPost::updateOrCreate(
                     [
-                        'post_id' => $tweetData['post_id'] ?? null,
-                        'user_id' => $this->user_id,
-                        'md5_sum' => $this->md5_sum,
+                        'post_id' => $post_id,
                         
-                    ],
-                    [
-                        'user_id' => $this->user_id,
-                        'post_text' => $tweetData['post_text'] ?? null,
-                        'post_image' => $tweetData['post_image'] ?? null,
-                        'status' => $tweetData['status'] ?? 1,
-                        'md5_sum' => $this->md5_sum
-                    ]
+                    ], $createorUpdateData
                 )->post_id;
-                
-                return TweetPost::find($post_id);
+
+                $tweet = TweetPost::find($post_id);
+                $tweet['posted'] = 'Just now';
+                $tweet['user'] = [
+                    'email' => Auth::user()->email,
+                    'firstname' => Auth::user()->firstname,
+                    'lastname' => Auth::user()->lastname,
+                ];
+                $tweet['post_id'] = $post_id;
+
+                return $tweet;
             });
         } catch (Throwable $e) {
             // Log the error or handle it as needed
             throw new \Exception('Failed to create tweet: ' . $e->getMessage());
         }
+    }
+
+    public function hideOrDeleteTweet(array $request): int 
+    {
+        $this->md5_sum = $this->buildMd5sum($request, $this->md5_fields);
+        $updatedRows = TweetPost::where('post_id', $request['post_id'])
+            ->update([
+                'status'    => $request['status'] ?? 1,
+                'md5_sum'   => $this->md5_sum
+            ]);
+        return $updatedRows;
     }
 }

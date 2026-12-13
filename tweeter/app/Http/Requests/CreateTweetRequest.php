@@ -23,8 +23,11 @@ class CreateTweetRequest extends FormRequest
     public function rules(): array
     {
         return [
+            'post_id' => ['nullable'],
             'post_text'    => ['required', 'string', 'max:255'],
             'post_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'status' => ['nullable', 'int'],
+            'remove_image' => ['nullable', 'int'],
         ];
     }
 
