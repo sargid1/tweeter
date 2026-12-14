@@ -16,22 +16,6 @@
                         <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></svg>
                         Notifications
                     </a>
-                    {{-- <a href="#" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
-                        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 5.5h16v12H8l-4 3v-15Z" /><path d="M8 10h8M8 14h5" /></svg>
-                        Messages
-                    </a>
-                    <a href="#" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
-                        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M6 4h12v17l-6-4-6 4V4Z" /></svg>
-                        Bookmarks
-                    </a>
-                    <a href="#" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
-                        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="8" cy="8" r="3" /><circle cx="17" cy="9" r="2.5" /><path d="M2.5 20v-1.5a5.5 5.5 0 0 1 11 0V20ZM14 15a4.5 4.5 0 0 1 7.5 3.3V20h-6" /></svg>
-                        Communities
-                    </a>
-                    <a href="#" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
-                        <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m12 2 2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5L12 2Z" /></svg>
-                        Premium
-                    </a> --}}
                     <a href="/profile/{{ auth()->user()->user_id }}" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
                         <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
                         Profile
@@ -41,11 +25,35 @@
                         More
                     </button> --}}
                 </nav>
-
-                <button type="button" data-action="open-post" class="mt-5 rounded-full bg-sky-500 px-6 py-3.5 text-lg font-bold text-white shadow-sm transition hover:bg-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-200">Post</button>
-
+                
+                
+                @if (empty($user->user_id))
+                    <button type="button" data-action="open-post" class="mt-5 rounded-full bg-sky-500 px-6 py-3.5 text-lg font-bold text-white shadow-sm transition hover:bg-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-200">Post</button>
+                @elseif (auth()->id() === $user->user_id)
+                    <button type="button" data-action="open-post" class="mt-5 rounded-full bg-sky-500 px-6 py-3.5 text-lg font-bold text-white shadow-sm transition hover:bg-sky-600 focus:outline-none focus:ring-4 focus:ring-sky-200">Post</button>
+                @endif
+                
                 <div id="profile" class="mt-auto flex items-center gap-2 p-2 hover:bg-slate-100">
-                    <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">AM</div>
+                    <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">
+                        
+                        @if (filled(auth()->user()->profile))
+                            <img 
+                                data-post-image="" 
+                                alt="Image attached to post" 
+                                class="max-h-110 w-full object-cover" 
+                                loading="lazy" 
+                                src="/storage/{{ auth()->user()->profile }}"
+                            >
+                        @else
+                            <img 
+                                data-post-image="" 
+                                alt="Image attached to post" 
+                                class="max-h-110 w-full object-cover" 
+                                loading="lazy" 
+                                src="/images/defaultuser.jpg"
+                            >
+                        @endif
+                    </div>
                     <div class="min-w-0 flex-1">
                         <p class="truncate text-sm font-bold" id="tweet_fullname">{{ auth()->user()->firstname }} {{ auth()->user()->lastname }}</p>
                         <p class="truncate text-sm text-slate-500" id="tweet_email">{{ auth()->user()->email }}</p>
@@ -66,7 +74,26 @@
                     <input id="post-id" type="hidden">
                     <h2 id="post-modal-title" class="sr-only">Create a post</h2>
                     <div class="flex gap-3">
-                        <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">AM</div>
+                        <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">
+                            
+                            @if (filled(auth()->user()->profile))
+                                <img 
+                                    data-post-userimage="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 max-w-full w-auto object-contain rounded-lg" 
+                                    loading="lazy" 
+                                    src="/storage/{{ auth()->user()->profile }}"
+                                >
+                            @else
+                                <img 
+                                    data-post-userimage="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 max-w-full w-auto object-contain rounded-lg" 
+                                    loading="lazy" 
+                                    src="/images/defaultuser.jpg"
+                                >
+                            @endif
+                        </div>
                         <div class="min-w-0 flex-1">
                             <textarea id="post_text" name="post_text" rows="5" maxlength="280" placeholder="What is happening?!" class="w-full resize-y border-0 p-0 text-xl leading-7 outline-none placeholder:text-slate-400 focus:ring-0"></textarea>
                             <div id="post-preview-wrap" class="relative mt-3 hidden overflow-hidden rounded-2xl border border-slate-200">
@@ -104,35 +131,19 @@
             </section>
         </div>
 
-        <template id="post-template" data-post-id>
-            <article data-post class="relative border-b border-slate-200 px-4 py-4 transition hover:bg-slate-50/60">
-                <div class="flex gap-3"><div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">AM</div>
-                    <div class="min-w-0 flex-1">
-                        <div class="flex items-start justify-between gap-3">
-                            <p class="truncate text-sm"><span data-author class="font-bold">Alex Morgan</span> <span class="text-slate-500">@alexmorgan</span> <span class="text-slate-400">·</span> <time data-post-posted class="text-slate-500">Just now</time></p>
-                            <div class="relative">
-                                <button type="button" data-action="options" class="rounded-full p-2 text-slate-500 hover:bg-sky-100 hover:text-sky-600" aria-label="Post options" aria-expanded="false"><svg class="size-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.8" /><circle cx="12" cy="12" r="1.8" /><circle cx="19" cy="12" r="1.8" /></svg></button>
-                                <div data-menu class="absolute right-0 top-10 z-10 hidden w-52 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
-                                    <button type="button" data-action="edit" class="w-full px-4 py-3 text-left text-sm hover:bg-slate-50">Edit post</button>
-                                    <button type="button" data-action="follow" class="w-full px-4 py-3 text-left text-sm hover:bg-slate-50">Follow @alexmorgan</button>
-                                    <button type="button" data-action="hide" class="w-full px-4 py-3 text-left text-sm hover:bg-slate-50">Hide post</button>
-                                    <button type="button" data-action="delete" class="w-full px-4 py-3 text-left text-sm text-red-600 hover:bg-red-50">Delete post</button>
-                                </div>
-                            </div>
-                        </div>
-                        <p data-post-text class="mt-1 whitespace-pre-wrap text-[15px] leading-6"></p>
-                        <div data-image-wrap class="mt-3 hidden overflow-hidden rounded-2xl border border-slate-200"><img data-post-image alt="Image attached to post" class="max-h-[440px] w-full object-cover" loading="lazy"></div>
-                        <div data-replies class="mt-2 space-y-3"></div>
-                        <div class="mt-3 flex max-w-md items-center justify-between text-slate-500">
-                            <button type="button" data-action="reply" class="group inline-flex items-center gap-2 rounded-full p-2 text-sm hover:text-sky-600" aria-label="Reply"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H5l-2 2v-9.5A7.5 7.5 0 0 1 10.5 4H12a8 8 0 0 1 8 7.5Z" /></svg><span data-reply-count>0</span></button>
-                            <button type="button" data-action="like" class="group inline-flex items-center gap-2 rounded-full p-2 text-sm hover:text-pink-600" aria-label="Like post" aria-pressed="false"><svg data-like-icon class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M20.8 8.8c0 5.2-8.8 11-8.8 11s-8.8-5.8-8.8-11A4.8 4.8 0 0 1 12 6.2a4.8 4.8 0 0 1 8.8 2.6Z" /></svg><span data-like-label>Like</span><span data-like-count>0</span></button>
-                            <span class="rounded-full p-2" aria-label="Share post"><svg class="size-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 16V3m0 0L7 8m5-5 5 5M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6" /></svg></span>
-                        </div>
-                    </div>
-                </div>
-            </article>
-        </template>
+        @include('templates.post_template')
         
         <template id="reply-template">
-            <div class="flex gap-2 border-l-2 border-slate-200 pl-3"><div class="flex size-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700" aria-hidden="true">AM</div><p class="min-w-0 text-sm leading-5"><span class="font-bold">Alex Morgan</span> <span class="text-slate-500">@alexmorgan</span> <span data-reply-content></span></p></div>
+            <div class="flex gap-2 border-l-2 border-slate-200 pl-3"><div class="flex size-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700" aria-hidden="true">
+                <img 
+                    data-post-userimage="" 
+                    alt="Image attached to post" 
+                    class="max-h-110 max-w-full w-auto object-contain rounded-lg" 
+                    loading="lazy" 
+                    src="/images/defaultuser.jpg"
+                >
+            </div><p class="min-w-0 text-sm leading-5">
+            <span class="font-bold">Alex Morgan</span> <span class="text-slate-500">
+                @alexmorgan
+                </span> <span data-reply-content></span></p></div>
         </template>

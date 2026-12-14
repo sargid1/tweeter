@@ -2,7 +2,6 @@
 
 namespace App\Services;
 
-use App\Models\TweetUser;
 use App\Models\TweetPost;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;

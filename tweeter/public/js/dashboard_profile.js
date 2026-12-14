@@ -36,24 +36,24 @@
 
         // Trigger load when scrolling within 200px of the bottom
         $(window).on('scroll', function () {
-                const currentScrollTop = $(this).scrollTop();
-                const isNearBottom = currentScrollTop + $(window).height() >= $(document).height() - 200;
+            const currentScrollTop = $(this).scrollTop();
+            const isNearBottom = currentScrollTop + $(window).height() >= $(document).height() - 200;
 
-                // 1. Check if scrolling downward
-                if (currentScrollTop > lastScrollTop) {
-                    if (isNearBottom && !hasTriggered) {
-                        loadTweets();
-                        hasTriggered = true; // Lock immediately so it fires only once
-                    }
+            // 1. Check if scrolling downward
+            if (currentScrollTop > lastScrollTop) {
+                if (isNearBottom && !hasTriggered) {
+                    loadTweets();
+                    hasTriggered = true; // Lock immediately so it fires only once
                 }
+            }
 
-                // 2. Reset the lock once the user leaves the bottom zone (e.g. scrolls up or new items load)
-                if (!isNearBottom) {
-                    hasTriggered = false;
-                }
+            // 2. Reset the lock once the user leaves the bottom zone (e.g. scrolls up or new items load)
+            if (!isNearBottom) {
+                hasTriggered = false;
+            }
 
-                lastScrollTop = currentScrollTop <= 0 ? 0 : currentScrollTop;
-            });
+            lastScrollTop = currentScrollTop <= 0 ? 0 : currentScrollTop;
+        });
         
         // Create a new post or Edit an existing one
         $('#post-form').on('submit', function (event) {
@@ -175,7 +175,11 @@
             $clone.find('[data-post-text]').text(response.post_text);
             $clone.find('[data-menu] [data-action="follow"]').text('Follow @' + email);
             $clone.find('[data-post-posted]').text(response.time_ago);
+            $clone.find('[data-post-user]').attr('href', '/profile/' + response.user.user_id);
             // console.log('Response Post Image:', response.post_image); // Log the post_image from the response
+            if (response.user.profile) {
+                $clone.find('[data-post-userimage]').attr('src', '/storage/' + response.user.profile);
+            }
             if (response.post_image) {
                 $clone.find('[data-post-image]').attr('src', '/storage/' + response.post_image);
                 $clone.find('[data-image-wrap]').removeClass('hidden').show();
