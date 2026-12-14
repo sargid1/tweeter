@@ -139,7 +139,6 @@
                         hasMore = false;
                     }
                     $.each(response.tweets, function(index, tweet) {
-                        console.log(tweet);
                         const $tweetElement = buildPostElement(tweet);
                         $('#feed').append($tweetElement);
                     });

@@ -41,7 +41,10 @@ class UserService extends BaseService
             return DB::transaction(function () use ($userData, $image) {
                 
                 $imagePath = null;
-                $isImageRemoved = (int) $userData['remove-profile-picture'];
+                $isImageRemoved = 0;
+                if (!empty($userData['remove-profile-picture'])) {
+                    $isImageRemoved = (int) $userData['remove-profile-picture'];
+                }
 
                 $this->md5_sum = $this->buildMd5sum($userData, $this->md5_fields);
                 $this->user_id = Auth::id();
@@ -78,6 +81,29 @@ class UserService extends BaseService
         }
     }
     
+    public function updatePasswordUser(array $userData): TweetUser
+    {
+        try {
+            return DB::transaction(function () use ($userData) {
+                $this->user_id = Auth::id();
+
+                $newPasswordData = [
+                    'password' => $userData['new_password']
+                ];
+
+                $user_id = TweetUser::updateOrCreate(
+                    [
+                        'user_id' => $this->user_id,
+                        
+                    ], $newPasswordData
+                )->user_id;
+                return TweetUser::find($user_id);
+            });
+        } catch (Throwable $e) {
+            // Handle the exception (e.g., log the error, throw a custom exception, etc.)
+            throw $e;
+        }
+    }
     
     public function createUser(array $userData): TweetUser
     {
@@ -86,9 +112,7 @@ class UserService extends BaseService
 
                 $user_id = TweetUser::updateOrCreate(
                     [
-                        'email' => strtolower($userData['email']),
                         'user_id' => $userData['user_id'] ?? null,
-                        'md5_sum' => $this->md5_sum,
                     ],
                     [
                         'email' => strtolower($userData['email']),

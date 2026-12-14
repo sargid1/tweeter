@@ -14,6 +14,7 @@ Route::post('/services/login', [TweetUserController::class, 'loginUser']);
 
 Route::post('/services/register', [TweetUserController::class, 'createUser']);
 Route::post('/services/updateUser', [TweetUserController::class, 'updateUser']);
+Route::post('/services/changePasswordUser', [TweetUserController::class, 'changePasswordUser']);
 
 // Tweet routes
 Route::post('/services/createOrUpdateTweet', [TweetController::class, 'createOrUpdateTweet']);

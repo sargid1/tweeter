@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CreateUserRequest;
 use App\Http\Requests\UpdateUserRequest;
+use App\Http\Requests\UpdatePasswordUserRequest;
 use App\Http\Requests\LoginRequest;
 use App\Models\TweetUser;
 use App\Services\UserService;
@@ -75,6 +76,24 @@ class TweetUserController extends Controller
                 'code'    => 500
             ], 500);
         }
+        
+        return response()->json([
+            'message' => 'User updated successfully!',
+            'code'    => 200,
+            'user'   => $user
+        ], 200);
+    }
+
+    public function changePasswordUser(UpdatePasswordUserRequest $request)
+    {
+        $user = $this->userService->updatePasswordUser($request->validated());
+
+        // if (!$user) {
+        //     return response()->json([
+        //         'message' => 'Failed to create tweet.',
+        //         'code'    => 500
+        //     ], 500);
+        // }
         
         return response()->json([
             'message' => 'User updated successfully!',
