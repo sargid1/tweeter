@@ -2,11 +2,15 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Http\Request;
-use App\Services\UserService;
 use App\Http\Requests\CreateUserRequest;
+use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\LoginRequest;
+use App\Models\TweetUser;
+use App\Services\UserService;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 
 class TweetUserController extends Controller
 {
@@ -16,10 +20,10 @@ class TweetUserController extends Controller
     {
         $user = $this->userService->loginUser($login_request->validated());
 
-        if (!$user) {
+        if (! $user) {
             return response()->json([
                 'message' => 'Invalid email or password.',
-                'code'    => 401
+                'code' => 401,
             ], 401);
         }
 
@@ -27,39 +31,58 @@ class TweetUserController extends Controller
 
         return response()->json([
             'message' => 'Login successful!',
-            'code'    => 200,
-            'user'    => Auth::user(),
+            'code' => 200,
+            'user' => Auth::user(),
         ], 200);
+    }
+
+    public function showProfile(int $user_id): View
+    {
+        $user = TweetUser::findOrFail($user_id);
+
+        return view('profile', ['user' => $user]);
     }
 
     public function createUser(CreateUserRequest $request)
     {
-        $user = $this->userService->createOrUpdateUser($request->validated());
-
-        // Log the newly registered user into the session
-        Auth::login($user);
+        $user = $this->userService->createUser($request->validated());
 
         if ($user) {
+            // Log the newly registered user into the session
+            Auth::login($user);
+
             return response()->json([
                 'message' => 'Registration successful!',
-                'user'    => $user,
+                'user' => $user,
                 'email_auth' => Auth::user()->email,
-                'code'    => 200
+                'code' => 200,
             ], 200);
         } else {
             return response()->json([
                 'message' => 'Registration failed. Please try again.',
-                'code'    => 500
+                'code' => 500,
             ], 500);
         }
     }
 
-    public function showProfile(string $username)
+    public function updateUser(UpdateUserRequest $request)
     {
-        $profileData = $this->userService->getProfile($username);
+        $user = $this->userService->updateUser($request->validated(), $request->file('profile'));
 
-        return response()->json($profileData);
+        if (!$user) {
+            return response()->json([
+                'message' => 'Failed to create tweet.',
+                'code'    => 500
+            ], 500);
+        }
+        
+        return response()->json([
+            'message' => 'User updated successfully!',
+            'code'    => 200,
+            'user'   => $user
+        ], 200);
     }
+
     public function logoutUser(Request $request)
     {
         // 1. Log the user out of the application

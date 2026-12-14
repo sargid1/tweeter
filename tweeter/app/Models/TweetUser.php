@@ -19,6 +19,7 @@ class TweetUser extends Authenticatable
 
     // 3. Auto-incrementing integer key settings (default is true & 'int')
     public $incrementing = true;
+
     protected $keyType = 'int';
 
     // 4. Mass assignable columns
@@ -28,14 +29,15 @@ class TweetUser extends Authenticatable
         'firstname',
         'lastname',
         'profile',
+        'profile_picture',
         'openid',
         'user_type',
-        'md5_sum'
+        'md5_sum',
     ];
 
     // 5. Hide sensitive fields from JSON responses
     protected $hidden = [
-        'password'
+        'password',
     ];
 
     // 6. Attribute casting

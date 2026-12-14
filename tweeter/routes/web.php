@@ -1,38 +1,35 @@
 <?php
 
-use Illuminate\Support\Facades\Route;
-use Illuminate\Http\Request;
-use App\Http\Controllers\TweetUserController;
 use App\Http\Controllers\TweetController;
+use App\Http\Controllers\TweetUserController;
+use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
     return view('login');
-});
+})->name('login');
 
 Route::post('/logout', [TweetUserController::class, 'logoutUser']);
 
 Route::post('/services/login', [TweetUserController::class, 'loginUser']);
 
 Route::post('/services/register', [TweetUserController::class, 'createUser']);
+Route::post('/services/updateUser', [TweetUserController::class, 'updateUser']);
 
 // Tweet routes
 Route::post('/services/createOrUpdateTweet', [TweetController::class, 'createOrUpdateTweet']);
-    // return response()->json([
-    //     'success'  => 200,
-    //     'data' => $email,
-    // ]);
+// return response()->json([
+//     'success'  => 200,
+//     'data' => $email,
+// ]);
 
 Route::post('/services/hideOrDeleteTweet', [TweetController::class, 'hideOrDeleteTweet']);
 Route::get('/services/getAllTweets', [TweetController::class, 'getAllTweets']);
 Route::get('/services/getUserTweets', [TweetController::class, 'getUserTweets']);
 
-
 Route::get('register', function () {
     return view('register');
 });
 
-Route::get('profile/{user_id}', function () {
-    return view('profile');
-});
+Route::get('profile/{user_id}', [TweetUserController::class, 'showProfile']);
 
 Route::view('/dashboard', 'dashboard');

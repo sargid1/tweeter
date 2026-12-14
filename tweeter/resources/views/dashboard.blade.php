@@ -12,8 +12,8 @@
         <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
         <script src="{{ asset('js/dashboard_profile.js') }}"></script>
     </head>
-    <body class="bg-teal-50 text-slate-950 antialiased">
-        <div class="mx-auto min-h-screen max-w-[1280px] lg:grid lg:grid-cols-[260px_minmax(0,600px)] xl:grid-cols-[260px_minmax(0,600px)_320px]">
+    <body class="bg-white/85 text-slate-950 antialiased">
+        <div class="mx-auto min-h-screen max-w-7xl lg:grid lg:grid-cols-[260px_minmax(0,600px)] xl:grid-cols-[260px_minmax(0,600px)_320px]">
             @include('templates.dashboardleftsidebar')
 
             <main class="min-h-screen min-w-0 border-slate-200 lg:border-x">
@@ -31,7 +31,25 @@
 
                 <section class="border-b border-slate-200 bg-white px-4 py-4 text-lg font-bold sm:px-4" aria-label="Create a post">
                     <div class="flex gap-3">
-                        <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">AM</div>
+                        <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">
+                            @if (filled(auth()->user()->profile))
+                                <img 
+                                    data-post-image="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 w-full object-cover" 
+                                    loading="lazy" 
+                                    src="/storage/{{ auth()->user()->profile }}"
+                                >
+                            @else
+                                <img 
+                                    data-post-image="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 w-full object-cover" 
+                                    loading="lazy" 
+                                    src="/images/defaultuser.jpg"
+                                >
+                            @endif
+                        </div>
                         <button type="button" data-action="open-post" class="min-w-0 flex-1 py-2 text-left text-xl text-slate-400 hover:text-slate-600">What is happening?!</button>
                         {{-- <button type="button" data-action="open-post" class="rounded-full bg-sky-500 px-5 py-2 text-sm font-bold text-white transition hover:bg-sky-600">Post</button> --}}
                     </div>
