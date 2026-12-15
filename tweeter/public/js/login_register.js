@@ -1,4 +1,7 @@
     $(function () {
+        const passwordMismatchToast = document.getElementById('password-mismatch-toast');
+        let passwordMismatchToastTimeout;
+        
         function showSuccessPrompt(message) {
             $('#success-toast-message').text(message);
             $('#success-toast').removeClass('hidden');
@@ -68,8 +71,22 @@
                 },
                 error: function(response) {
                     console.error('Error:', response.responseText);
+                    var responseText = JSON.parse(response.responseText);
+                    showToast(responseText.message);
                 }
             });
         });
+
+        
+    function showToast(errorMessage) {
+        passwordMismatchToast.classList.remove('hidden');
+        passwordMismatchToast.setAttribute('aria-hidden', 'false');
+        $('#password-mismatch-toast').text(errorMessage);
+        clearTimeout(passwordMismatchToastTimeout);
+        passwordMismatchToastTimeout = setTimeout(() => {
+            passwordMismatchToast.classList.add('hidden');
+            passwordMismatchToast.setAttribute('aria-hidden', 'true');
+        }, 4000);
+    }
     });
     

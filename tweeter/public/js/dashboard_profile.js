@@ -123,7 +123,6 @@
             }
 
             if (profile_user_id) {
-                url = '/services/getUserTweets';
                 data.user_id = profile_user_id;
             }
 
@@ -139,6 +138,7 @@
                         hasMore = false;
                     }
                     $.each(response.tweets, function(index, tweet) {
+                        console.log(tweet);
                         const $tweetElement = buildPostElement(tweet);
                         $('#feed').append($tweetElement);
                     });
@@ -155,7 +155,7 @@
             var email = response.user.email;
 
             const $clone = $($('#post-template').prop('content').firstElementChild).clone();
-            // 2. Set the data-* attributes on the outer post wrapper
+            var is_liked = response.is_liked ? true : false;
             $clone.attr({
                 // 'data-post-id': `post-${Date.now()}`,
                 'data-post-id': response.post_id,
@@ -163,9 +163,24 @@
                 'data-author-name': fullname,
                 'data-author-handle': email,
                 'data-following': 'false',
-                'data-liked': 'false',
-                'data-likes': '0',
+                'data-liked': is_liked,
+                'data-likes': response.likes,
             });
+
+            var is_liked_txt = is_liked ? 'Unlike' : 'Like';
+
+            var $button = $clone.find('[data-action="like"]');
+            $button.attr('aria-pressed', is_liked).toggleClass('text-pink-600 hover:text-pink-700', is_liked);
+            $clone.find('[data-like-icon]').toggleClass('fill-current', is_liked);
+            $clone.find('[data-action="like"]').attr('aria-label', is_liked ? 'Unlike post' : 'Like post');
+            $clone.find('[data-like-label]').text(is_liked_txt);
+            $clone.find('[data-like-count]').text(response.likes);
+
+            // post.querySelector('[data-like-label]').textContent = liked ? 'Unlike' : 'Like';
+            // post.querySelector('[data-like-count]').textContent = post.dataset.likes;
+            // button.classList.toggle('text-pink-600', liked);
+            // button.classList.toggle('hover:text-pink-700', liked);
+            // post.querySelector('[data-like-icon]').classList.toggle('fill-current', liked);
 
             // 3. Update the visible text inside the inner spans
             $clone.find('[data-author]').text(fullname); // Updates the "Alex Morgan" span');
@@ -180,6 +195,11 @@
             if (response.user.profile) {
                 $clone.find('[data-post-userimage]').attr('src', '/storage/' + response.user.profile);
             }
+            
+            if (!response.can_delete) {
+                $clone.find('#delete-button').remove();
+            }
+
             if (response.post_image) {
                 $clone.find('[data-post-image]').attr('src', '/storage/' + response.post_image);
                 $clone.find('[data-image-wrap]').removeClass('hidden').show();
@@ -248,6 +268,7 @@
         function updateLikeButton(post) {
             const liked = post.dataset.liked === 'true';
             const button = post.querySelector('[data-action="like"]');
+            const post_id = $(post).attr('data-post-id');
             button.setAttribute('aria-pressed', String(liked));
             button.setAttribute('aria-label', liked ? 'Unlike post' : 'Like post');
             post.querySelector('[data-like-label]').textContent = liked ? 'Unlike' : 'Like';
@@ -255,6 +276,32 @@
             button.classList.toggle('text-pink-600', liked);
             button.classList.toggle('hover:text-pink-700', liked);
             post.querySelector('[data-like-icon]').classList.toggle('fill-current', liked);
+
+            $.ajax({
+                url: '/services/likeOrUnlikeTweet',
+                type: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                dataType: 'json',
+                data: {
+                    post_id: post_id,
+                    status: liked ? 1 : 0
+                },
+                
+                success: function(response) {
+                    if (response.code === 200) {
+                        console.log(true);
+                    } else {
+                        console.error('Unexpected response code:', response.code + response.message);
+                        console.log(false);
+                    }
+                },
+                error: function(response) {
+                    console.error('Error:', response.responseText);
+                }
+            });
         }
 
         function resetPostForm() {

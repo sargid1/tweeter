@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\TweetController;
+use App\Http\Controllers\TweetLikeController;
 use App\Http\Controllers\TweetUserController;
 use Illuminate\Support\Facades\Route;
 
@@ -23,9 +24,13 @@ Route::post('/services/createOrUpdateTweet', [TweetController::class, 'createOrU
 //     'data' => $email,
 // ]);
 
-Route::post('/services/hideOrDeleteTweet', [TweetController::class, 'hideOrDeleteTweet']);
+Route::get('/dashboard', [TweetController::class, 'index']);
 Route::get('/services/getAllTweets', [TweetController::class, 'getAllTweets']);
 Route::get('/services/getUserTweets', [TweetController::class, 'getUserTweets']);
+Route::post('/services/hideOrDeleteTweet', [TweetController::class, 'hideOrDeleteTweet']);
+
+
+Route::post('/services/likeOrUnlikeTweet', [TweetLikeController::class, 'likeOrUnlikeTweet']);
 
 Route::get('register', function () {
     return view('register');
@@ -33,4 +38,3 @@ Route::get('register', function () {
 
 Route::get('profile/{user_id}', [TweetUserController::class, 'showProfile']);
 
-Route::view('/dashboard', 'dashboard');

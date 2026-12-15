@@ -5,13 +5,17 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\TweetService;
 use App\Http\Requests\CreateTweetRequest;
-use App\Http\Requests\LoginRequest;
-use Illuminate\Support\Facades\Auth;
 
 class TweetController extends Controller
 {
     public function __construct(protected TweetService $tweetService) {}
 
+    public function index()
+    {
+        return view('dashboard');
+    }
+
+    // Get All Tweets or Get User Tweets
     public function getAllTweets(Request $request)
     {   
         $tweets = $this->tweetService->getAllTweets($request->all());
@@ -22,19 +26,8 @@ class TweetController extends Controller
             'tweets'  => $tweets
         ], 200);
     }
-    
-    // Pag isahin getAllTweets and getUserTweets tomorrow
-    public function getUserTweets(Request $request)
-    {   
-        $tweets = $this->tweetService->getUserTweets($request->all());
 
-        return response()->json([
-            'message' => 'Tweets retrieved successfully!',
-            'code'    => 200,
-            'tweets'  => $tweets
-        ], 200);
-    }
-
+    // Insert or Update
     public function createOrUpdateTweet(CreateTweetRequest $request)
     {
         $tweet = $this->tweetService->createOrUpdateTweet($request->validated(), $request->file('post_image'));
@@ -53,6 +46,7 @@ class TweetController extends Controller
         ], 200);
     }
 
+    // Hide or Delete
     public function hideOrDeleteTweet(Request $request)
     {
         $tweet = $this->tweetService->hideOrDeleteTweet($request->all());
