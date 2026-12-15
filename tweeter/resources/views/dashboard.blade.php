@@ -32,13 +32,21 @@
                 <section class="border-b border-slate-200 bg-white px-4 py-4 text-lg font-bold sm:px-4" aria-label="Create a post">
                     <div class="flex gap-3">
                         <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">
-                            @if (filled(auth()->user()->profile))
+                           @if (filled(auth()->user()->profile) && Str::contains(auth()->user()->profile, 'users/'))
                                 <img 
                                     data-post-image="" 
                                     alt="Image attached to post" 
                                     class="max-h-110 w-full object-cover" 
                                     loading="lazy" 
                                     src="/storage/{{ auth()->user()->profile }}"
+                                >
+                            @elseif (filled(auth()->user()->profile))
+                                <img 
+                                    data-post-image="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 w-full object-cover" 
+                                    loading="lazy" 
+                                    src="{{ auth()->user()->profile }}"
                                 >
                             @else
                                 <img 

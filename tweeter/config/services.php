@@ -34,5 +34,17 @@ return [
             'channel' => env('SLACK_BOT_USER_DEFAULT_CHANNEL'),
         ],
     ],
+    
+    'google' => [
+        'client_id' => env('GOOGLE_CLIENT_ID'),
+        'client_secret' => env('GOOGLE_CLIENT_SECRET'),
+        'redirect' => env('GOOGLE_REDIRECT_URI'),
+    ],
+
+    // 'google' => [
+    //     'client_id' => env('854999215429-70b6mf2o1mpbbh3e3p4krmcqhkljs8m8.apps.googleusercontent.com'),
+    //     'client_secret' => env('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'),
+    //     'redirect' => env('http://127.0.0.1:8000/auth/google/callback'),
+    // ],
 
 ];

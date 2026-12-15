@@ -1,4 +1,24 @@
     $(function () {
+        const passwordMismatchToast = document.getElementById('password-mismatch-toast');
+        let passwordMismatchToastTimeout;
+
+        $(document).on('click', '.social-popup-btn', function (e) {
+            e.preventDefault();
+
+            const url = $(this).attr('href');
+            const width = 500;
+            const height = 600;
+            const left = (window.screen.width / 2) - (width / 2);
+            const top = (window.screen.height / 2) - (height / 2);
+
+            window.open(
+                url,
+                'SocialLoginPopup',
+                `width=${width},height=${height},top=${top},left=${left},scrollbars=yes,resizable=yes`
+            );
+        });
+
+
         function showSuccessPrompt(message) {
             $('#success-toast-message').text(message);
             $('#success-toast').removeClass('hidden');
@@ -68,8 +88,22 @@
                 },
                 error: function(response) {
                     console.error('Error:', response.responseText);
+                    var responseText = JSON.parse(response.responseText);
+                    showToast(responseText.message);
                 }
             });
         });
+
+        
+    function showToast(errorMessage) {
+        passwordMismatchToast.classList.remove('hidden');
+        passwordMismatchToast.setAttribute('aria-hidden', 'false');
+        $('#password-mismatch-toast').text(errorMessage);
+        clearTimeout(passwordMismatchToastTimeout);
+        passwordMismatchToastTimeout = setTimeout(() => {
+            passwordMismatchToast.classList.add('hidden');
+            passwordMismatchToast.setAttribute('aria-hidden', 'true');
+        }, 4000);
+    }
     });
     

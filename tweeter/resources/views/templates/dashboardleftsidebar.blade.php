@@ -36,13 +36,21 @@
                 <div id="profile" class="mt-auto flex items-center gap-2 p-2 hover:bg-slate-100">
                     <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">
                         
-                        @if (filled(auth()->user()->profile))
+                        @if (filled(auth()->user()->profile) && Str::contains(auth()->user()->profile, 'users/'))
                             <img 
                                 data-post-image="" 
                                 alt="Image attached to post" 
                                 class="max-h-110 w-full object-cover" 
                                 loading="lazy" 
                                 src="/storage/{{ auth()->user()->profile }}"
+                            >
+                        @elseif (filled(auth()->user()->profile))
+                            <img 
+                                data-post-image="" 
+                                alt="Image attached to post" 
+                                class="max-h-110 w-full object-cover" 
+                                loading="lazy" 
+                                src="{{ auth()->user()->profile }}"
                             >
                         @else
                             <img 
@@ -76,13 +84,21 @@
                     <div class="flex gap-3">
                         <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">
                             
-                            @if (filled(auth()->user()->profile))
+                            @if (filled(auth()->user()->profile) && Str::contains(auth()->user()->profile, 'users/'))
                                 <img 
                                     data-post-userimage="" 
                                     alt="Image attached to post" 
                                     class="max-h-110 max-w-full w-auto object-contain rounded-lg" 
                                     loading="lazy" 
                                     src="/storage/{{ auth()->user()->profile }}"
+                                >
+                            @elseif (filled(auth()->user()->profile))
+                                <img 
+                                    data-post-userimage="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 max-w-full w-auto object-contain rounded-lg" 
+                                    loading="lazy" 
+                                    src="{{ auth()->user()->profile }}"
                                 >
                             @else
                                 <img 

@@ -25,6 +25,7 @@ class TweetService extends BaseService
         'post_text',
         'status'
     ];
+
     /**
      * Create a new class instance.
      */
@@ -33,24 +34,31 @@ class TweetService extends BaseService
         //
     }
 
+    // Get all tweets if user_id is passed on Request data do get user tweets instead
     public function getAllTweets(array $tweetSettings): Collection
     {
-        return TweetPost::with('user:user_id,email,firstname,lastname,profile')
-            ->where('status', 1)
-            ->orderBy('created_at', 'desc')
-            ->offset($tweetSettings['offset'])
-            ->limit($tweetSettings['limit'])
-            ->get();
-    }
+        $authId = Auth::id();
 
-    public function getUserTweets(array $tweetSettings): Collection
-    {
         return TweetPost::with('user:user_id,email,firstname,lastname,profile')
-            ->where('user_id', $tweetSettings['user_id'])
+            ->withCount(['likes as likes' => function ($query) {
+                $query->where('status', 1);
+            }])
+            ->withExists(['likes as is_liked' => function ($query) use ($authId) {
+                $query->where('user_id', $authId)
+                    ->where('status', 1);
+            }])
+            ->where('status', 1)
+            ->when(!empty($tweetSettings['user_id']), function ($query) use ($tweetSettings) {
+                $query->where('user_id', $tweetSettings['user_id']);
+            })
             ->orderBy('created_at', 'desc')
             ->offset($tweetSettings['offset'])
             ->limit($tweetSettings['limit'])
-            ->get();
+            ->get()
+            ->map(function ($tweet) use ($authId) {
+                $tweet->can_delete = ($tweet->user_id === $authId);
+                return $tweet;
+            });
     }
 
     public function createOrUpdateTweet(array $tweetData, ?UploadedFile $image = null): TweetPost
@@ -93,11 +101,14 @@ class TweetService extends BaseService
                 $tweet = TweetPost::find($post_id);
                 $tweet['posted'] = 'Just now';
                 $tweet['user'] = [
+                    'user_id' => Auth::id(),
                     'email' => Auth::user()->email,
                     'firstname' => Auth::user()->firstname,
                     'lastname' => Auth::user()->lastname,
+                    'profile' => Auth::user()->profile,
                 ];
                 $tweet['post_id'] = $post_id;
+                $tweet['can_delete'] = true;
 
                 return $tweet;
             });

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class CheckUserRole
@@ -11,7 +12,7 @@ class CheckUserRole
     public function handle(Request $request, Closure $next): Response
     {
         // Example: Block if the user is not an admin
-        if (!auth()->check() || auth()->user()->role !== 'admin') {
+        if (!Auth::check() || Auth::user()->role !== 'admin') {
             
             // If it's an AJAX/API request, return JSON
             if ($request->expectsJson()) {
