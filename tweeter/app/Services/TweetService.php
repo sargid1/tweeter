@@ -101,11 +101,14 @@ class TweetService extends BaseService
                 $tweet = TweetPost::find($post_id);
                 $tweet['posted'] = 'Just now';
                 $tweet['user'] = [
+                    'user_id' => Auth::id(),
                     'email' => Auth::user()->email,
                     'firstname' => Auth::user()->firstname,
                     'lastname' => Auth::user()->lastname,
+                    'profile' => Auth::user()->profile,
                 ];
                 $tweet['post_id'] = $post_id;
+                $tweet['can_delete'] = true;
 
                 return $tweet;
             });

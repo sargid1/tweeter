@@ -151,6 +151,9 @@
 
         function buildPostElement(response) {
             
+            if (!response.user.lastname) {
+                response.user.lastname = '';
+            }
             var fullname = response.user.firstname + ' ' + response.user.lastname;
             var email = response.user.email;
 
@@ -192,8 +195,11 @@
             $clone.find('[data-post-posted]').text(response.time_ago);
             $clone.find('[data-post-user]').attr('href', '/profile/' + response.user.user_id);
             // console.log('Response Post Image:', response.post_image); // Log the post_image from the response
-            if (response.user.profile) {
-                $clone.find('[data-post-userimage]').attr('src', '/storage/' + response.user.profile);
+            profileImage = response.user.profile;
+            if (profileImage) {
+                $clone.find('[data-post-userimage]').attr('src', '/storage/' + profileImage);
+            } else {
+                $clone.find('[data-post-userimage]').attr('src', 'images/defaultuser.jpg');
             }
             
             if (!response.can_delete) {
