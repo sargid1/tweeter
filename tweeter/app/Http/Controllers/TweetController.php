@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\TweetService;
 use App\Http\Requests\CreateTweetRequest;
+use Illuminate\View\View;
 
 class TweetController extends Controller
 {
@@ -25,6 +26,13 @@ class TweetController extends Controller
             'code'    => 200,
             'tweets'  => $tweets
         ], 200);
+    }
+
+    public function getPostDetailsComments(int $post_id)
+    {
+        $post_details = $this->tweetService->getPostDetailsComments($post_id);
+        return $post_details;
+        return view('post_details', ['post_details' => $post_details]);
     }
 
     // Insert or Update

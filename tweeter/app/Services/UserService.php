@@ -38,6 +38,12 @@ class UserService extends BaseService
         return Auth::attempt($credentials);
     }
 
+    public function showProfile(int $user_id): TweetUser
+    {
+        $user = TweetUser::findOrFail($user_id);
+        return $user;
+    }
+
     public function updateUser(array $userData, ?UploadedFile $image = null): TweetUser
     {
         try {

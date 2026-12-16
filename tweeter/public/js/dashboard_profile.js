@@ -149,6 +149,20 @@
             });
         }
 
+        function buildReplyElement(response) {
+            var reply = document.getElementById('reply-template').content.firstElementChild.cloneNode(true);
+            reply.querySelector('[data-replypost-content]').textContent = response.comment.comment_text;
+            reply.querySelector('[data-replypost-user]').textContent = response.comment.user.firstname + ' ' + response.comment.user.lastname;
+            reply.querySelector('[data-replypost-email]').textContent = response.comment.user.email;
+            profileImage = response.comment.user.profile;
+            if (profileImage) {
+                reply.querySelector('[data-replypost-userimage]').src = '/storage/' + profileImage;
+            } else {
+                reply.querySelector('[data-replypost-userimage]').src = 'images/defaultuser.jpg';
+            }
+            return reply;
+        }
+
         function buildPostElement(response) {
             
             if (!response.user.lastname) {
@@ -160,7 +174,6 @@
             const $clone = $($('#post-template').prop('content').firstElementChild).clone();
             var is_liked = response.is_liked ? true : false;
             $clone.attr({
-                // 'data-post-id': `post-${Date.now()}`,
                 'data-post-id': response.post_id,
                 'data-own': 'true',
                 'data-author-name': fullname,
@@ -179,12 +192,6 @@
             $clone.find('[data-like-label]').text(is_liked_txt);
             $clone.find('[data-like-count]').text(response.likes);
 
-            // post.querySelector('[data-like-label]').textContent = liked ? 'Unlike' : 'Like';
-            // post.querySelector('[data-like-count]').textContent = post.dataset.likes;
-            // button.classList.toggle('text-pink-600', liked);
-            // button.classList.toggle('hover:text-pink-700', liked);
-            // post.querySelector('[data-like-icon]').classList.toggle('fill-current', liked);
-
             // 3. Update the visible text inside the inner spans
             $clone.find('[data-author]').text(fullname); // Updates the "Alex Morgan" span');
             $clone.find('[data-author] + span').text('@' + email); // Updates the @alexmorgan span next to it
@@ -194,6 +201,8 @@
             $clone.find('[data-menu] [data-action="follow"]').text('Follow @' + email);
             $clone.find('[data-post-posted]').text(response.time_ago);
             $clone.find('[data-post-user]').attr('href', '/profile/' + response.user.user_id);
+            $clone.find('[data-action="reply"]').attr('data-post-comment-id', response.post_id);
+
             // console.log('Response Post Image:', response.post_image); // Log the post_image from the response
             profileImage = response.user.profile;
             if (profileImage) {
@@ -245,7 +254,8 @@
         }
 
 
-        function showModal(modal) {
+        function showModal(modal, post_id = null) {
+            $('#reply-post-id').val(post_id);
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             modal.setAttribute('aria-hidden', 'false');
@@ -378,7 +388,8 @@
                 replyTarget = post;
                 document.getElementById('reply-context').textContent = `Replying to ${post.dataset.authorName}: “${post.querySelector('[data-post-text]').textContent}”`;
                 replyForm.reset();
-                showModal(replyModal);
+                var post_id = `${post.dataset.postId}`;
+                showModal(replyModal, post_id);
                 replyText.focus();
             } else if (action === 'like') {
                 const liked = post.dataset.liked === 'true';
@@ -429,14 +440,42 @@
             event.preventDefault();
             const content = replyText.value.trim();
             if (!content || !replyTarget) return;
-            const reply = document.getElementById('reply-template').content.firstElementChild.cloneNode(true);
-            reply.querySelector('[data-reply-content]').textContent = ` ${content}`;
-            replyTarget.querySelector('[data-replies]').append(reply);
-            const count = replyTarget.querySelector('[data-reply-count]');
-            count.textContent = String(Number(count.textContent) + 1);
-            hideModal(replyModal);
-            replyForm.reset();
-            replyTarget = null;
+            
+
+            var post_id = $('#reply-post-id').val();
+
+            formData = $(this).serialize();
+            $.ajax({
+                url: '/services/createComment',
+                type: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'X-CSRF-TOKEN': $('meta[name="csrf-token"]').attr('content')
+                },
+                dataType: 'json',
+                data: {
+                    post_id: post_id,
+                    comment_text: content,
+                    status: 1
+                },
+                success: function(response) {
+                    if (response.code === 200) {
+                        const replyElement = buildReplyElement(response);
+                        replyTarget.querySelector('[data-replies]').append(replyElement);
+                        const count = replyTarget.querySelector('[data-reply-count]');
+                        count.textContent = String(Number(count.textContent) + 1);
+                        hideModal(replyModal);
+                        replyForm.reset();
+                        replyTarget = null;
+                    } else {
+                        console.error('Unexpected response code:', response.code + response.message);
+                        console.log(false);
+                    }
+                },
+                error: function(response) {
+                    console.error('Error:', response.responseText);
+                }
+            });
         });
 
         document.addEventListener('keydown', (event) => {
