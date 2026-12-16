@@ -3,6 +3,7 @@
 use App\Http\Controllers\TweetController;
 use App\Http\Controllers\TweetLikeController;
 use App\Http\Controllers\TweetUserController;
+use App\Http\Controllers\TweetCommentController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\SocialAuthController;
 
@@ -13,6 +14,8 @@ Route::get('register', function () {
 Route::get('/', function () {
     return view('login');
 })->name('login');
+
+Route::get('/test', [SocialAuthController::class, 'test']);
 
 // User Routes
 Route::post('/logout', [TweetUserController::class, 'logoutUser']);
@@ -28,6 +31,10 @@ Route::get('/dashboard', [TweetController::class, 'index']);
 Route::get('/services/getAllTweets', [TweetController::class, 'getAllTweets']);
 Route::get('/services/getUserTweets', [TweetController::class, 'getUserTweets']);
 Route::post('/services/hideOrDeleteTweet', [TweetController::class, 'hideOrDeleteTweet']);
+Route::get('/post/{post_id}', [TweetController::class, 'getPostDetailsComments']);
+
+// Comment routes
+Route::post('/services/createComment', [TweetCommentController::class, 'createComment']);
 
 // Like routes
 Route::post('/services/likeOrUnlikeTweet', [TweetLikeController::class, 'likeOrUnlikeTweet']);

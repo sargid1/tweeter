@@ -141,7 +141,8 @@
                 <div id="reply-context" class="mb-5 border-b border-slate-200 pb-4 text-sm text-slate-600"></div>
                 <h2 id="reply-modal-title" class="sr-only">Write a reply</h2>
                 <form id="reply-form" class="space-y-4">
-                    <textarea id="reply-text" rows="4" maxlength="280" required placeholder="Post your reply" class="w-full resize-y border-0 p-0 text-lg leading-7 outline-none placeholder:text-slate-400 focus:ring-0"></textarea>
+                    <textarea id="reply-text" name="comment_text" rows="4" maxlength="280" required placeholder="Post your reply" class="w-full resize-y border-0 p-0 text-lg leading-7 outline-none placeholder:text-slate-400 focus:ring-0"></textarea>
+                    <input type="hidden" id="reply-post-id" name="post_id">
                     <div class="flex justify-end"><button type="submit" class="rounded-full bg-sky-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-sky-600">Reply</button></div>
                 </form>
             </section>
@@ -152,14 +153,14 @@
         <template id="reply-template">
             <div class="flex gap-2 border-l-2 border-slate-200 pl-3"><div class="flex size-7 shrink-0 items-center justify-center rounded-full bg-indigo-100 text-xs font-bold text-indigo-700" aria-hidden="true">
                 <img 
-                    data-post-userimage="" 
+                    data-replypost-userimage="" 
                     alt="Image attached to post" 
                     class="max-h-110 max-w-full w-auto object-contain rounded-lg" 
                     loading="lazy" 
                     src="/images/defaultuser.jpg"
                 >
-            </div><p class="min-w-0 text-sm leading-5">
-            <span class="font-bold">Alex Morgan</span> <span class="text-slate-500">
+            </div><p class="min-w-0 textdata-replypost-user-sm leading-5">
+            <span class="font-bold" data-replypost-user>Alex Morgan</span> <span data-replypost-email class="text-slate-500">
                 @alexmorgan
-                </span> <span data-reply-content></span></p></div>
+                </span> <span data-replypost-content></span></p></div>
         </template>

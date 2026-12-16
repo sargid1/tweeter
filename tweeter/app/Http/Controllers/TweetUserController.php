@@ -6,11 +6,9 @@ use App\Http\Requests\CreateUserRequest;
 use App\Http\Requests\UpdateUserRequest;
 use App\Http\Requests\UpdatePasswordUserRequest;
 use App\Http\Requests\LoginRequest;
-use App\Models\TweetUser;
 use App\Services\UserService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 
 class TweetUserController extends Controller
@@ -39,8 +37,7 @@ class TweetUserController extends Controller
 
     public function showProfile(int $user_id): View
     {
-        $user = TweetUser::findOrFail($user_id);
-
+        $user = $this->userService->showProfile($user_id);
         return view('profile', ['user' => $user]);
     }
 

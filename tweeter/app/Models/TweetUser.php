@@ -30,6 +30,8 @@ class TweetUser extends Authenticatable
         'lastname',
         'profile',
         'profile_picture',
+        'google_id',
+        'facebook_id',
         'openid',
         'user_type',
         'md5_sum',

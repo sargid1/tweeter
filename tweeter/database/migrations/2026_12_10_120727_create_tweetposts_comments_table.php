@@ -17,7 +17,6 @@ return new class extends Migration
                 $table->integer('user_id');
                 $table->integer('post_id');
                 $table->string('comment_text', 255)->nullable();
-                $table->string('comment_img', 255)->nullable();
                 $table->integer('status');
                 $table->string('md5_sum', 255)->nullable();
                 $table->dateTime('created_at')->nullable()->useCurrent();

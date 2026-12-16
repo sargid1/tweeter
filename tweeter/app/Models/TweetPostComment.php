@@ -22,7 +22,6 @@ class TweetPostComment extends Model
         'post_id',
         'user_id',
         'comment_text',
-        'comment_img',
         'status',
         'md5_sum',
     ];

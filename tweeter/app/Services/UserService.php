@@ -38,6 +38,12 @@ class UserService extends BaseService
         return Auth::attempt($credentials);
     }
 
+    public function showProfile(int $user_id): TweetUser
+    {
+        $user = TweetUser::findOrFail($user_id);
+        return $user;
+    }
+
     public function updateUser(array $userData, ?UploadedFile $image = null): TweetUser
     {
         try {
@@ -136,47 +142,56 @@ class UserService extends BaseService
         }
     }
     
-    public function findOrCreateFromSocialites(array $userData, $provider = 'google')
+    public function findOrCreateFromSocialites(array $userData, string $provider = 'google')
     {
         $email = strtolower($userData['email']);
         $user  = TweetUser::where('email', $email)->first();
 
-        
-        $userData['user_type'] = 3;
-        if ($provider === 'google') {
-            $userData['user_type'] = 2;
-            $userData['openid'] = $userData['id'];
-            $userData['firstname'] = $userData['given_name'] ?? null;
-            $userData['lastname'] =  $userData['family_name'] ?? null;
-        }
-        $this->md5_sum = $this->buildMd5sum($userData, $this->md5_fields);
-
         // 1. Existing user: ONLY link openid if empty. Never touch firstname, lastname, password, or profile.
         if ($user) {
-            if (empty($user->openid)) {
+            if (empty($user->google_id || empty($user->facebook_id))) {
                 if ($provider === 'google') {
                     $user->update([
-                        'openid' => $userData['id'],
+                        'google_id' => $userData['id'],
+                    ]);
+                } else if ($provider === 'facebook') {
+                    $user->update([
+                        'facebook_id' => $userData['id'],
                     ]);
                 }
             }
-
             return $user;
         } else {
             try {
-                return DB::transaction(function () use ($userData) {
-                    $this->md5_sum = $this->buildMd5sum($userData, $this->md5_fields);
-                    $profile = $this->downloadSocialAvatar($userData['picture']);
+                return DB::transaction(function () use ($userData, $provider) {
+                    $userData['user_type'] = 3;
+                    if ($provider === 'google') {
+                        $userData['user_type'] = 2;
+                        $userData['openid'] = $userData['id'];
+                        $userData['firstname'] = $userData['given_name'] ?? null;
+                        $userData['lastname'] =  $userData['family_name'] ?? null;
+                        $userData['google_id'] =  $userData['id'] ?? null;
+                        $userData['profile'] = $this->downloadSocialAvatar($userData['picture']);
+                    } else if ($provider === 'facebook') {
+                        $userData['openid'] = $userData['id'];
+                        $userData['firstname'] = $userData['name'] ?? null;
+                        $userData['lastname'] =  $userData['family_name'] ?? null;
+                        $userData['facebook_id'] =  $userData['id'] ?? null;
+                        $userData['profile'] = $this->downloadSocialAvatar($userData['picture']['data']['url']);
+                    }
+                    $userData['md5_sum'] = $this->buildMd5sum($userData, $this->md5_fields);
                     $user_id = TweetUser::create(
                         [
-                            'email'     => strtolower($userData['email']),
-                            'password'  => Str::random(32),
-                            'firstname' => $userData['firstname'] ?? null,
-                            'lastname'  => $userData['lastname'] ?? null,
-                            'profile'   => $profile ?? null,
-                            'openid'    => $userData['openid'] ?? null,
-                            'user_type' => $userData['user_type'],
-                            'md5_sum'   => $this->md5_sum,
+                            'email'       => strtolower($userData['email']),
+                            'password'    => Str::random(32),
+                            'firstname'   => $userData['firstname'] ?? null,
+                            'lastname'    => $userData['lastname'] ?? null,
+                            'profile'     => $userData['profile'] ?? null,
+                            'openid'      => $userData['openid'] ?? null,
+                            'user_type'   => $userData['user_type'],
+                            'md5_sum'     => $userData['md5_sum'],
+                            'google_id'   => $userData['google_id'] ?? null,
+                            'facebook_id' => $userData['facebook_id'] ?? null,
                         ]
                     )->user_id;
                     return TweetUser::find($user_id);
@@ -201,8 +216,8 @@ class UserService extends BaseService
         }
 
         try {
-            $response = Http::timeout(5)->get($avatarUrl);
-
+            $response = Http::timeout(10)->get($avatarUrl);
+            
             if ($response->successful()) {
                 $filename = 'users/' . Str::uuid() . '.jpg';
                 Storage::disk('public')->put($filename, $response->body());
