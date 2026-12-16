@@ -14,6 +14,8 @@ Route::get('/', function () {
     return view('login');
 })->name('login');
 
+Route::get('/test', [SocialAuthController::class, 'test']);
+
 // User Routes
 Route::post('/logout', [TweetUserController::class, 'logoutUser']);
 Route::post('/services/login', [TweetUserController::class, 'loginUser']);

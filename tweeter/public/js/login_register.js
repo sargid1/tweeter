@@ -60,6 +60,8 @@
                 },
                 error: function(response) {
                     console.error('Error:', response.responseText);
+                    var responseText = JSON.parse(response.responseText);
+                    showToast(responseText.message);
                 }
             });
         });

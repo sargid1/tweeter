@@ -39,7 +39,7 @@ class CreateUserRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'email.unique'    => 'This email is already registered. Please log in with your password or Continue with Google',
+            'email.unique'    => 'This email is already registered. Please log in with your password or Continue with Google/Facebook',
             'email.required'    => 'Email is required.',
             'email.email'    => 'Please enter a valid email address.',
             'password.required'    => 'Password is required.',

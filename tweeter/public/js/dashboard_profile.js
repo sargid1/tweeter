@@ -42,7 +42,7 @@
             // 1. Check if scrolling downward
             if (currentScrollTop > lastScrollTop) {
                 if (isNearBottom && !hasTriggered) {
-                    loadTweets();
+                    loadTweets(profile_user_id);
                     hasTriggered = true; // Lock immediately so it fires only once
                 }
             }
