@@ -3,8 +3,7 @@ $(function () {
     const openButton = document.querySelector('[data-profile-open][href="#edit-profile"]');
     const changePasswordModal = document.getElementById('change-password-modal');
     const changePasswordButton = document.querySelector('[data-profile-open][href="#change-password"]');
-    const passwordMismatchToast = document.getElementById('password-mismatch-toast');
-    let passwordMismatchToastTimeout;
+    let toastTimeout;
 
     const form = document.getElementById('edit-profile-form');
     const pictureInput = document.getElementById('profile-picture');
@@ -36,8 +35,10 @@ $(function () {
             
             success: function(response) {
                 if (response.code === 200) {
-                    hideModal();
-                    location.reload();
+                    showToast('success-toast', response.message);
+                    setTimeout(() => {
+                        window.location.reload();
+                    }, 500);
                 } else {
                     console.error('Unexpected response code:', response.code + response.message);
                 }
@@ -52,7 +53,6 @@ $(function () {
         
     // Create a new post or Edit an existing one
     $('#change-password-form').on('submit', function (event) {
-        const currentPassword = $('#current-password').val();
         const newPassword = $('#new-password').val();
         const confirmPassword = $('#confirm-password').val();
         var errorMessage;
@@ -73,7 +73,7 @@ $(function () {
         }
 
         if (is_error) {
-            showToast(errorMessage);
+            showToast('error-toast', errorMessage);
             return;
         }
         
@@ -89,18 +89,16 @@ $(function () {
             
             success: function(response) {
                 if (response.code === 200) {
-                    console.log(response);
-                    return;
-                    hideModal();
-                    location.reload();
+                    showToast('success-toast', response.message);
+                    hideChangePasswordModal();
+                    // location.reload();
                 } else {
                     console.error('Unexpected response code:', response.code + response.message);
                 }
             },
             error: function(response) {
                 var responseText = JSON.parse(response.responseText);
-                showToast(responseText.message);
-                console.log('Error:', response.responseText);
+                showToast('error-toast', responseText.message);
             }
         });
         // }
@@ -167,15 +165,15 @@ $(function () {
         return;
     }
 
-    function showToast(errorMessage) {
-        passwordMismatchToast.classList.remove('hidden');
-        passwordMismatchToast.setAttribute('aria-hidden', 'false');
-        $('#password-mismatch-toast').text(errorMessage);
-        clearTimeout(passwordMismatchToastTimeout);
-        passwordMismatchToastTimeout = setTimeout(() => {
-            passwordMismatchToast.classList.add('hidden');
-            passwordMismatchToast.setAttribute('aria-hidden', 'true');
-        }, 4000);
+    function showToast(toast, message) {
+        $('#'+ toast).removeClass('hidden');
+        $('#'+ toast).attr('aria-hidden', 'false');
+        $('#'+ toast).text(message);
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            $('#'+ toast).addClass('hidden');
+            $('#'+ toast).attr('aria-hidden', 'true');
+        }, 1500);
     }
 
     function showModal() {

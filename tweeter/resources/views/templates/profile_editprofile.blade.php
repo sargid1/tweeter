@@ -97,8 +97,10 @@
                         </div>
                     </form>
                 </section>
-                <div id="password-mismatch-toast" class="fixed right-4 top-4 z-60 hidden max-w-sm rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 shadow-lg" role="alert" aria-live="assertive" aria-hidden="true">
-                    
-                </div>
             </div>
         {{-- @endif --}}
+        
+                <div id="error-toast" class="fixed right-4 top-4 z-60 hidden max-w-sm rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-800 shadow-lg" role="alert" aria-live="assertive" aria-hidden="true">
+                </div>
+                <div id="success-toast" class="fixed right-4 top-4 z-60 hidden max-w-sm rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-800 shadow-lg" role="alert" aria-live="assertive" aria-hidden="true">
+                </div>

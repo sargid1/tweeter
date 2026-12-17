@@ -1,5 +1,5 @@
     $(function () {
-        const passwordMismatchToast = document.getElementById('password-mismatch-toast');
+        const passwordMismatchToast = document.getElementById('error-toast');
         let passwordMismatchToastTimeout;
 
         $(document).on('click', '.social-popup-btn', function (e) {
@@ -61,7 +61,7 @@
                 error: function(response) {
                     console.error('Error:', response.responseText);
                     var responseText = JSON.parse(response.responseText);
-                    showToast(responseText.message);
+                    showToast('error-toast', responseText.message);
                 }
             });
         });
@@ -81,7 +81,6 @@
                 success: function(response) {
                     if (response.code === 200) {
                         setTimeout(function () {
-                            console.log(response);
                             window.location.href = '/dashboard'; // Redirect to dashboard or any other page
                         }, 1000); // 1 second delay
                     } else {
@@ -91,21 +90,21 @@
                 error: function(response) {
                     console.error('Error:', response.responseText);
                     var responseText = JSON.parse(response.responseText);
-                    showToast(responseText.message);
+                    showToast('error-toast', responseText.message);
                 }
             });
         });
 
-        
-    function showToast(errorMessage) {
-        passwordMismatchToast.classList.remove('hidden');
-        passwordMismatchToast.setAttribute('aria-hidden', 'false');
-        $('#password-mismatch-toast').text(errorMessage);
-        clearTimeout(passwordMismatchToastTimeout);
-        passwordMismatchToastTimeout = setTimeout(() => {
-            passwordMismatchToast.classList.add('hidden');
-            passwordMismatchToast.setAttribute('aria-hidden', 'true');
-        }, 4000);
+
+    function showToast(toast, message) {
+        $('#'+ toast).removeClass('hidden');
+        $('#'+ toast).attr('aria-hidden', 'false');
+        $('#'+ toast).text(message);
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+            $('#'+ toast).addClass('hidden');
+            $('#'+ toast).attr('aria-hidden', 'true');
+        }, 1500);
     }
     });
     

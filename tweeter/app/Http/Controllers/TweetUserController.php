@@ -22,7 +22,7 @@ class TweetUserController extends Controller
         if (! $user) {
             return response()->json([
                 'message' => 'Invalid email or password.',
-                'code' => 401,
+                'code'    => 401,
             ], 401);
         }
 
@@ -30,8 +30,8 @@ class TweetUserController extends Controller
 
         return response()->json([
             'message' => 'Login successful!',
-            'code' => 200,
-            'user' => Auth::user(),
+            'code'    => 200,
+            'user'    => Auth::user(),
         ], 200);
     }
 
@@ -50,15 +50,15 @@ class TweetUserController extends Controller
             Auth::login($user);
 
             return response()->json([
-                'message' => 'Registration successful!',
-                'user' => $user,
+                'message'    => 'Registration successful!',
+                'user'       => $user,
                 'email_auth' => Auth::user()->email,
-                'code' => 200,
+                'code'       => 200,
             ], 200);
         } else {
             return response()->json([
                 'message' => 'Registration failed. Please try again.',
-                'code' => 500,
+                'code'    => 500,
             ], 500);
         }
     }
@@ -77,7 +77,7 @@ class TweetUserController extends Controller
         return response()->json([
             'message' => 'User updated successfully!',
             'code'    => 200,
-            'user'   => $user
+            'user'    => $user
         ], 200);
     }
 
@@ -85,17 +85,17 @@ class TweetUserController extends Controller
     {
         $user = $this->userService->updatePasswordUser($request->validated());
 
-        // if (!$user) {
-        //     return response()->json([
-        //         'message' => 'Failed to create tweet.',
-        //         'code'    => 500
-        //     ], 500);
-        // }
+        if (!$user) {
+            return response()->json([
+                'message' => 'Failed change password.',
+                'code'    => 500
+            ], 500);
+        }
         
         return response()->json([
-            'message' => 'User updated successfully!',
+            'message' => 'Changed password successfully!',
             'code'    => 200,
-            'user'   => $user
+            'user'    => $user
         ], 200);
     }
 
@@ -113,7 +113,7 @@ class TweetUserController extends Controller
         // 4. Return JSON if using jQuery AJAX, otherwise redirect to login/home
         if ($request->expectsJson()) {
             return response()->json([
-                'message' => 'Logged out successfully.',
+                'message'  => 'Logged out successfully.',
                 'redirect' => '/',
             ]);
         }
