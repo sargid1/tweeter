@@ -73,7 +73,6 @@
                 event.preventDefault();
                 let formData = new FormData(this);
 
-                // 2. Append extra key-value pairs using .append() instead of '+='
                 formData.append('status', 1);
                 formData.append('post_id', post_id);
                 
@@ -138,7 +137,6 @@
                         hasMore = false;
                     }
                     $.each(response.tweets, function(index, tweet) {
-                        console.log(tweet);
                         const $tweetElement = buildPostElement(tweet);
                         $('#feed').append($tweetElement);
                     });
@@ -217,7 +215,6 @@
             if (!response.can_delete) {
                 $clone.find('#delete-button').remove();
                 $clone.find('#post-options').remove();
-                
             }
 
             if (response.post_image) {

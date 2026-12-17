@@ -15,8 +15,6 @@ Route::get('/', function () {
     return view('login');
 })->name('login');
 
-Route::get('/test', [SocialAuthController::class, 'test']);
-
 // User Routes
 Route::post('/logout', [TweetUserController::class, 'logoutUser']);
 Route::post('/services/login', [TweetUserController::class, 'loginUser']);
@@ -30,6 +28,7 @@ Route::post('/services/createOrUpdateTweet', [TweetController::class, 'createOrU
 Route::get('/dashboard', [TweetController::class, 'index']);
 Route::get('/services/getAllTweets', [TweetController::class, 'getAllTweets']);
 Route::get('/services/getUserTweets', [TweetController::class, 'getUserTweets']);
+Route::get('/services/search', [TweetController::class, 'search'])->name('search');
 Route::post('/services/hideOrDeleteTweet', [TweetController::class, 'hideOrDeleteTweet']);
 Route::get('/post/{post_id}', [TweetController::class, 'getPostDetailsComments']);
 

@@ -3,9 +3,7 @@
 namespace App\Services;
 
 use App\Models\TweetPostLike;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
-use Throwable;
 
 class LikeService extends BaseService
 {

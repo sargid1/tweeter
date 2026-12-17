@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\TweetService;
 use App\Http\Requests\CreateTweetRequest;
-use Illuminate\View\View;
+use App\Models\TweetPost;
+use App\Models\TweetUser;
 
 class TweetController extends Controller
 {
@@ -26,6 +27,47 @@ class TweetController extends Controller
             'code'    => 200,
             'tweets'  => $tweets
         ], 200);
+    }
+
+    public function search(Request $request)
+    {
+        $validated = $request->validate([
+            'q' => ['nullable', 'string', 'max:100'],
+            'limit' => ['sometimes', 'integer', 'min:1', 'max:10'],
+        ]);
+
+        $term = trim($validated['q'] ?? '');
+        $limit = (int) ($validated['limit'] ?? 5);
+
+        if ($term === '') {
+            return response()->json(['users' => [], 'posts' => []]);
+        }
+
+        $pattern = '%' . $term . '%';
+
+        $users = TweetUser::query()
+            ->select(['user_id', 'firstname', 'lastname', 'profile'])
+            ->where(function ($query) use ($pattern) {
+                $query->where('firstname', 'like', $pattern)
+                    ->orWhere('lastname', 'like', $pattern);
+            })
+            ->orderBy('firstname')
+            ->limit($limit)
+            ->get();
+
+        $posts = TweetPost::query()
+            ->select(['post_id', 'user_id', 'post_text'])
+            ->with('user:user_id,firstname,lastname')
+            ->where('status', 1)
+            ->where('post_text', 'like', $pattern)
+            ->orderByDesc('created_at')
+            ->limit($limit)
+            ->get();
+
+        return response()->json([
+            'users' => $users,
+            'posts' => $posts,
+        ]);
     }
 
     public function getPostDetailsComments(int $post_id)
