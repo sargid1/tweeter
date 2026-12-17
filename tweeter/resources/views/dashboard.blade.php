@@ -36,7 +36,7 @@
                                 <img 
                                     data-post-image="" 
                                     alt="Image attached to post" 
-                                    class="max-h-110 w-full object-cover" 
+                                    class="max-h-110 rounded-full object-cover" 
                                     loading="lazy" 
                                     src="/storage/{{ auth()->user()->profile }}"
                                 >
@@ -44,7 +44,7 @@
                                 <img 
                                     data-post-image="" 
                                     alt="Image attached to post" 
-                                    class="max-h-110 w-full object-cover" 
+                                    class="max-h-110 rounded-full object-cover" 
                                     loading="lazy" 
                                     src="{{ auth()->user()->profile }}"
                                 >
@@ -52,7 +52,7 @@
                                 <img 
                                     data-post-image="" 
                                     alt="Image attached to post" 
-                                    class="max-h-110 w-full object-cover" 
+                                    class="max-h-110 rounded-full object-cover" 
                                     loading="lazy" 
                                     src="/images/defaultuser.jpg"
                                 >

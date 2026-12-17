@@ -31,7 +31,7 @@ class TweetController extends Controller
     public function getPostDetailsComments(int $post_id)
     {
         $post_details = $this->tweetService->getPostDetailsComments($post_id);
-        return $post_details;
+        // return $post_details;
         return view('post_details', ['post_details' => $post_details]);
     }
 

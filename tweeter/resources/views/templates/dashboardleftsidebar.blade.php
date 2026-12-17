@@ -12,10 +12,10 @@
                         <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="10.8" cy="10.8" r="7.2" /><path d="m16 16 5 5M8.2 10.8h5.2M10.8 8.2v5.2" /></svg>
                         Explore
                     </a> --}}
-                    <a href="#" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
+                    {{-- <a href="#" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
                         <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9ZM10 21h4" /></svg>
                         Notifications
-                    </a>
+                    </a> --}}
                     <a href="/profile/{{ auth()->user()->user_id }}" class="flex items-center gap-5 rounded-full px-3 py-3 text-xl transition hover:bg-slate-100">
                         <svg class="size-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><circle cx="12" cy="8" r="4" /><path d="M4 21a8 8 0 0 1 16 0" /></svg>
                         Profile
@@ -34,38 +34,42 @@
                 @endif
                 
                 <div id="profile" class="mt-auto flex items-center gap-2 p-2 hover:bg-slate-100">
-                    <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">
-                        
-                        @if (filled(auth()->user()->profile) && Str::contains(auth()->user()->profile, 'users/'))
-                            <img 
-                                data-post-image="" 
-                                alt="Image attached to post" 
-                                class="max-h-110 w-full object-cover" 
-                                loading="lazy" 
-                                src="/storage/{{ auth()->user()->profile }}"
-                            >
-                        @elseif (filled(auth()->user()->profile))
-                            <img 
-                                data-post-image="" 
-                                alt="Image attached to post" 
-                                class="max-h-110 w-full object-cover" 
-                                loading="lazy" 
-                                src="{{ auth()->user()->profile }}"
-                            >
-                        @else
-                            <img 
-                                data-post-image="" 
-                                alt="Image attached to post" 
-                                class="max-h-110 w-full object-cover" 
-                                loading="lazy" 
-                                src="/images/defaultuser.jpg"
-                            >
-                        @endif
-                    </div>
-                    <div class="min-w-0 flex-1">
-                        <p class="truncate text-sm font-bold" id="tweet_fullname">{{ auth()->user()->firstname }} {{ auth()->user()->lastname }}</p>
-                        <p class="truncate text-sm text-slate-500" id="tweet_email">{{ auth()->user()->email }}</p>
-                    </div>
+                    <a href="/profile/{{auth()->id()}}">
+                        <div class="flex size-11 shrink-0 items-center justify-center rounded-full bg-indigo-100 font-bold text-indigo-700" aria-hidden="true">
+                            
+                            @if (filled(auth()->user()->profile) && Str::contains(auth()->user()->profile, 'users/'))
+                                <img 
+                                    data-post-image="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 rounded-full object-cover" 
+                                    loading="lazy" 
+                                    src="/storage/{{ auth()->user()->profile }}"
+                                >
+                            @elseif (filled(auth()->user()->profile))
+                                <img 
+                                    data-post-image="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 rounded-full object-cover" 
+                                    loading="lazy" 
+                                    src="{{ auth()->user()->profile }}"
+                                >
+                            @else
+                                <img 
+                                    data-post-image="" 
+                                    alt="Image attached to post" 
+                                    class="max-h-110 rounded-full object-cover" 
+                                    loading="lazy" 
+                                    src="/images/defaultuser.jpg"
+                                >
+                            @endif
+                        </div>
+                    </a>
+                        <div class="min-w-0 flex-1">
+                            <a href="/profile/{{auth()->id()}}">
+                                <p class="truncate text-sm font-bold" id="tweet_fullname">{{ auth()->user()->firstname }} {{ auth()->user()->lastname }}</p>
+                                <p class="truncate text-sm text-slate-500" id="tweet_email">{{ auth()->user()->email }}</p>
+                            </a>
+                        </div>
                     <form method="POST" action="{{ url('/logout') }}">
                         @csrf
                         <button type="submit" class="rounded-full px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-200 hover:text-slate-950">Log out</button>
@@ -135,19 +139,7 @@
             </section>
         </div>
 
-        <div id="reply-modal" class="fixed inset-0 z-50 hidden items-start justify-center overflow-y-auto bg-slate-950/45 px-4 py-12" aria-hidden="true">
-            <section role="dialog" aria-modal="true" aria-labelledby="reply-modal-title" class="my-auto w-full max-w-xl rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
-                <div class="mb-5 flex items-center justify-between"><button type="button" data-action="close-modal" class="rounded-full p-2 text-xl leading-none hover:bg-slate-100" aria-label="Close dialog">×</button><span class="text-sm text-slate-500">Reply</span></div>
-                <div id="reply-context" class="mb-5 border-b border-slate-200 pb-4 text-sm text-slate-600"></div>
-                <h2 id="reply-modal-title" class="sr-only">Write a reply</h2>
-                <form id="reply-form" class="space-y-4">
-                    <textarea id="reply-text" name="comment_text" rows="4" maxlength="280" required placeholder="Post your reply" class="w-full resize-y border-0 p-0 text-lg leading-7 outline-none placeholder:text-slate-400 focus:ring-0"></textarea>
-                    <input type="hidden" id="reply-post-id" name="post_id">
-                    <div class="flex justify-end"><button type="submit" class="rounded-full bg-sky-500 px-5 py-2.5 text-sm font-bold text-white transition hover:bg-sky-600">Reply</button></div>
-                </form>
-            </section>
-        </div>
-
+        @include('templates.post_reply_modal')
         @include('templates.post_template')
         
         <template id="reply-template">

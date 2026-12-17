@@ -42,7 +42,10 @@ class TweetService extends BaseService
         return TweetPost::with('user:user_id,email,firstname,lastname,profile')
             ->withCount(['likes as likes' => function ($query) {
                 $query->where('status', 1);
-            }])
+            },
+            'comments as total_comments' => function ($query) {
+                $query->where('status', 1);
+            },])
             ->withExists(['likes as is_liked' => function ($query) use ($authId) {
                 $query->where('user_id', $authId)
                     ->where('status', 1);
@@ -65,21 +68,23 @@ class TweetService extends BaseService
     {
         $authUserId = Auth::id();
         return TweetPost::with([
-                    'user', // Post author (userInfo)
-                    'comments' => function ($query) {
-                        $query->where('status', 1)
-                            ->orderBy('created_at', 'desc');
-                    },
-                    'comments.user', // Each comment's author
-                ])
-                ->withCount('likes')
-                ->when($authUserId, function ($query) use ($authUserId) {
-                    $query->withExists([
-                        'likes as is_liked' => fn ($q) => $q->where('user_id', $authUserId),
-                    ]);
-                })
-                ->where('status', 1)
-                ->findOrFail($post_id);
+            'user', // Post author (userInfo)
+            'comments' => function ($query) {
+                $query->where('status', 1)
+                    ->orderBy('created_at', 'desc');
+            },
+            'comments.user', // Each comment's author
+            ])
+            ->withCount([
+                'likes as likes_count' => fn ($q) => $q->where('status', 1),
+                'comments as total_comments' => fn ($q) => $q->where('status', 1),
+            ])
+            ->withExists([
+                'likes as is_liked' => fn ($q) => $q->where('user_id', $authUserId)
+                    ->where('status', 1),
+            ])
+            ->where('status', 1)
+            ->findOrFail($post_id);
     }
 
     public function createOrUpdateTweet(array $tweetData, ?UploadedFile $image = null): TweetPost

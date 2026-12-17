@@ -23,7 +23,7 @@ class CreateCommentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'comment_id'   => ['nullable'],
+            'comment_id'   => ['nullable', 'integer'],
             'user_id'      => ['nullable'],
             'post_id'      => ['nullable'],
             'comment_text' => ['required', 'string', 'max:255'],

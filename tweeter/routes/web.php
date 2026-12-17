@@ -34,7 +34,8 @@ Route::post('/services/hideOrDeleteTweet', [TweetController::class, 'hideOrDelet
 Route::get('/post/{post_id}', [TweetController::class, 'getPostDetailsComments']);
 
 // Comment routes
-Route::post('/services/createComment', [TweetCommentController::class, 'createComment']);
+Route::post('/services/createOrUpdateComment', [TweetCommentController::class, 'createOrUpdateComment']);
+Route::post('/services/deleteComment', [TweetCommentController::class, 'deleteComment']);
 
 // Like routes
 Route::post('/services/likeOrUnlikeTweet', [TweetLikeController::class, 'likeOrUnlikeTweet']);

@@ -93,4 +93,12 @@ class CommentService extends BaseService
             throw new \Exception('Failed to create comment: ' . $e->getMessage());
         }
     }
+
+    public function deleteComment(int $commentId): bool
+    {
+        return TweetPostComment::where('comment_id', $commentId)
+            ->where('user_id', Auth::id())
+            ->where('status', 1)
+            ->update(['status' => 0]) > 0;
+    }
 }

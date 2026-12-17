@@ -1,5 +1,4 @@
-
-        @if (auth()->id() === $user->user_id)
+        {{-- @if (auth()->id() === $user->user_id) --}}
             <div id="edit-profile-modal" class="fixed inset-0 z-50 {{ $errors->any() ? 'flex' : 'hidden' }} items-center justify-center overflow-y-auto bg-slate-950/45 px-4 py-8" aria-hidden="{{ $errors->any() ? 'false' : 'true' }}">
                 <section role="dialog" aria-modal="true" aria-labelledby="edit-profile-title" class="my-auto w-full max-w-lg rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
                     <div class="mb-5 flex items-center justify-between">
@@ -102,4 +101,4 @@
                     
                 </div>
             </div>
-        @endif
+        {{-- @endif --}}

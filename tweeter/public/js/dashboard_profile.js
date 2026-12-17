@@ -173,6 +173,7 @@
 
             const $clone = $($('#post-template').prop('content').firstElementChild).clone();
             var is_liked = response.is_liked ? true : false;
+            var total_likes = response.likes ? response.likes : 0;
             $clone.attr({
                 'data-post-id': response.post_id,
                 'data-own': 'true',
@@ -180,7 +181,7 @@
                 'data-author-handle': email,
                 'data-following': 'false',
                 'data-liked': is_liked,
-                'data-likes': response.likes,
+                'data-likes': total_likes,
             });
 
             var is_liked_txt = is_liked ? 'Unlike' : 'Like';
@@ -190,7 +191,8 @@
             $clone.find('[data-like-icon]').toggleClass('fill-current', is_liked);
             $clone.find('[data-action="like"]').attr('aria-label', is_liked ? 'Unlike post' : 'Like post');
             $clone.find('[data-like-label]').text(is_liked_txt);
-            $clone.find('[data-like-count]').text(response.likes);
+            $clone.find('[data-like-count]').text(total_likes);
+            $clone.find('[data-reply-count]').text(response.total_comments);
 
             // 3. Update the visible text inside the inner spans
             $clone.find('[data-author]').text(fullname); // Updates the "Alex Morgan" span');
@@ -201,9 +203,10 @@
             $clone.find('[data-menu] [data-action="follow"]').text('Follow @' + email);
             $clone.find('[data-post-posted]').text(response.time_ago);
             $clone.find('[data-post-user]').attr('href', '/profile/' + response.user.user_id);
+            $clone.find('[data-post-details]').attr('href', '/post/' + response.post_id);
+            
             $clone.find('[data-action="reply"]').attr('data-post-comment-id', response.post_id);
 
-            // console.log('Response Post Image:', response.post_image); // Log the post_image from the response
             profileImage = response.user.profile;
             if (profileImage) {
                 $clone.find('[data-post-userimage]').attr('src', '/storage/' + profileImage);
@@ -213,6 +216,8 @@
             
             if (!response.can_delete) {
                 $clone.find('#delete-button').remove();
+                $clone.find('#post-options').remove();
+                
             }
 
             if (response.post_image) {
@@ -446,7 +451,7 @@
 
             formData = $(this).serialize();
             $.ajax({
-                url: '/services/createComment',
+                url: '/services/createOrUpdateComment',
                 type: 'POST',
                 headers: {
                     'Accept': 'application/json',
@@ -469,7 +474,6 @@
                         replyTarget = null;
                     } else {
                         console.error('Unexpected response code:', response.code + response.message);
-                        console.log(false);
                     }
                 },
                 error: function(response) {
