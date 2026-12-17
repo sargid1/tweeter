@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Models\TweetPost;
 
 class TweetPostComment extends Model
@@ -17,6 +18,8 @@ class TweetPostComment extends Model
     // 3. Auto-incrementing integer key settings (default is true & 'int')
     public $incrementing = true;
     protected $keyType = 'int';
+
+    protected $appends = ['time_ago'];
 
     protected $fillable = [
         'post_id',
@@ -33,6 +36,13 @@ class TweetPostComment extends Model
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
         ];
+    }
+
+    protected function timeAgo(): Attribute
+    {
+        return Attribute::make(
+            get: fn () => $this->created_at?->diffForHumans(),
+        );
     }
 
     public function user(): BelongsTo

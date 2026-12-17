@@ -5,7 +5,8 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\CommentService;
 use App\Http\Requests\CreateCommentRequest;
-use Illuminate\View\View;
+use Illuminate\Support\Facades\Auth;
+use App\Models\TweetPostComment;
 
 class TweetCommentController extends Controller
 {
@@ -18,8 +19,17 @@ class TweetCommentController extends Controller
     // }
 
     // Like or Unlike
-    public function createComment(CreateCommentRequest $request)
+    public function createOrUpdateComment(CreateCommentRequest $request)
     {
+        // $validated = $request->validated();
+        // if (!empty($validated['comment_id'])) {
+        //     $isOwner = TweetPostComment::where('comment_id', $validated['comment_id'])
+        //         ->where('user_id', Auth::id())
+        //         ->where('status', 1)
+        //         ->exists();
+        //     abort_unless($isOwner, 404);
+        // }
+
         $comment = $this->commentService->createOrUpdateComment($request->validated());
 
         if (!$comment) {
@@ -34,5 +44,22 @@ class TweetCommentController extends Controller
             'code'    => 200,
             'comment' => $comment
         ], 200);
+    }
+
+    public function deleteComment(Request $request)
+    {
+        $deleted = $this->commentService->deleteComment((int) $request['comment_id']);
+
+        if (!$deleted) {
+            return response()->json([
+                'message' => 'Comment not found.',
+                'code' => 404,
+            ], 404);
+        }
+
+        return response()->json([
+            'message' => 'Comment deleted successfully.',
+            'code' => 200,
+        ]);
     }
 }

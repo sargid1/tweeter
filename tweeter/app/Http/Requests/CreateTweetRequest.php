@@ -23,10 +23,10 @@ class CreateTweetRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'post_id' => ['nullable'],
+            'post_id'      => ['nullable'],
             'post_text'    => ['required', 'string', 'max:255'],
-            'post_image' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
-            'status' => ['nullable', 'int'],
+            'post_image'   => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
+            'status'       => ['nullable', 'int'],
             'remove_image' => ['nullable', 'int'],
         ];
     }
@@ -37,9 +37,9 @@ class CreateTweetRequest extends FormRequest
     public function messages(): array
     {
         return [
-            'post_text.required'    => 'Tweet content is required.',
-            'post_text.max'    => 'Tweet content must not exceed 255 characters.',
-            'post_image.max'    => 'Post image path must not exceed 255 characters.',
+            'post_text.required' => 'Tweet content is required.',
+            'post_text.max'      => 'Tweet content must not exceed 255 characters.',
+            'post_image.max'     => 'Post image path must not exceed 255 characters.',
         ];
     }
 }
