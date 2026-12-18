@@ -5,16 +5,20 @@ namespace App\Http\Controllers;
 use Illuminate\Http\Request;
 use App\Services\TweetService;
 use App\Http\Requests\CreateTweetRequest;
-use App\Models\TweetPost;
-use App\Models\TweetUser;
+use Illuminate\Support\Facades\Auth;
 
 class TweetController extends Controller
 {
     public function __construct(protected TweetService $tweetService) {}
 
     public function index()
-    {
-        return view('dashboard');
+    {   
+        if (Auth::check()) {
+            return view('dashboard');
+        } else {
+            // Session was destroyed or user is not logged in
+            return view('login');
+        }
     }
 
     // Get All Tweets or Get User Tweets
