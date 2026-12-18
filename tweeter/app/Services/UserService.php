@@ -60,8 +60,8 @@ class UserService extends BaseService
 
                 $createorUpdateData = [
                         'firstname' => $userData['firstname'] ?? null,
-                        'lastname' => $userData['lastname'] ?? null,
-                        'md5_sum' => $this->md5_sum
+                        'lastname'  => $userData['lastname'] ?? null,
+                        'md5_sum'   => $this->md5_sum
                 ];
                 
                 // If theres image from form input then save
@@ -127,10 +127,10 @@ class UserService extends BaseService
                         'password'  => $userData['password'] ? Hash::make($userData['password']) : null,
                         'firstname' => $userData['firstname'] ?? null,
                         'lastname'  => $userData['lastname'] ?? null,
-                        'profile'      => $userData['bio'] ?? null,
-                        'openid'      => $userData['openid'] ?? null,
-                        'user_type'   => $userData['user_type'] ?? 1,
-                        'md5_sum'     => $this->md5_sum,
+                        'profile'   => $userData['bio'] ?? null,
+                        'openid'    => $userData['openid'] ?? null,
+                        'user_type' => $userData['user_type'] ?? 1,
+                        'md5_sum'   => $this->md5_sum,
                     ]
                 )->user_id;
 
@@ -164,10 +164,10 @@ class UserService extends BaseService
         } else {
             try {
                 return DB::transaction(function () use ($userData, $provider) {
-                    $userData['user_type'] = 3;
+                $userData['user_type'] = 3;
+                        $userData['openid'] = $userData['id'];
                     if ($provider === 'google') {
                         $userData['user_type'] = 2;
-                        $userData['openid'] = $userData['id'];
                         $userData['firstname'] = $userData['given_name'] ?? null;
                         $userData['lastname'] =  $userData['family_name'] ?? null;
                         $userData['google_id'] =  $userData['id'] ?? null;

@@ -36,7 +36,7 @@ class SocialAuthController extends Controller
             if (!$user) {
                 return response()->json([
                     'message' => 'Login failed. Please try again.',
-                    'code' => 500,
+                    'code'    => 500,
                 ], 500);
             }
     

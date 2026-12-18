@@ -48,7 +48,7 @@ class TweetUser extends Authenticatable
         return [
             'created_at' => 'datetime',
             'updated_at' => 'datetime',
-            'password' => 'hashed',
+            'password'   => 'hashed',
         ];
     }
 

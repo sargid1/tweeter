@@ -4,8 +4,6 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
 use App\Services\SearchService;
-use App\Models\TweetPost;
-use App\Models\TweetUser;
 use App\Http\Requests\SearchRequest;
 
 class SearchController extends Controller

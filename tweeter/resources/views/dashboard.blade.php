@@ -24,8 +24,8 @@
                         <button type="button" data-action="open-post" class="rounded-full bg-sky-500 px-4 py-2 text-sm font-bold text-white">Post</button>
                     </div>
                     <div class="grid grid-cols-2">
-                        <button type="button" class="relative px-4 py-4 text-center text-sm font-bold hover:bg-slate-100">For you<span class="absolute inset-x-1/3 bottom-0 h-1 rounded-full bg-sky-500"></span></button>
-                        <button type="button" class="px-4 py-4 text-center text-sm font-medium text-slate-500 hover:bg-slate-100">Following</button>
+                        <button type="button" id="for-you-button" class="relative px-4 py-4 text-center text-sm font-bold hover:bg-slate-100">For you<span class="absolute inset-x-1/3 bottom-0 h-1 rounded-full bg-sky-500"></span></button>
+                        {{-- <button type="button" class="px-4 py-4 text-center text-sm font-medium text-slate-500 hover:bg-slate-100">Following</button> --}}
                     </div>
                 </header>
 
