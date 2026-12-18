@@ -72,12 +72,19 @@
             </svg>
             Google
         </a>
-        <a href="{{ route('social.redirect', 'facebook') }}" class="social-popup-btn inline-flex items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200">
-            <svg class="size-5 text-[#1877F2]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M24 12a12 12 0 1 0-13.875 11.85v-8.38H7.078V12h3.047V9.356c0-3.007 1.792-4.668 4.533-4.668 1.312 0 2.686.234 2.686.234v2.953h-1.513c-1.49 0-1.956.925-1.956 1.874V12h3.328l-.532 3.47h-2.796v8.38A12 12 0 0 0 24 12Z" />
-            </svg>
-            Facebook
-        </a>
+        <div class="group relative">
+            <a href="{{ route('social.redirect', 'facebook') }}" aria-describedby="facebook-login-tip" class="social-popup-btn inline-flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 px-4 py-3 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-4 focus:ring-slate-200">
+                <svg class="size-5 text-[#1877F2]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                    <path d="M24 12a12 12 0 1 0-13.875 11.85v-8.38H7.078V12h3.047V9.356c0-3.007 1.792-4.668 4.533-4.668 1.312 0 2.686.234 2.686.234v2.953h-1.513c-1.49 0-1.956.925-1.956 1.874V12h3.328l-.532 3.47h-2.796v8.38A12 12 0 0 0 24 12Z" />
+                </svg>
+                Facebook
+            </a>
+            <div id="facebook-login-tip" role="tooltip" class="invisible absolute left-1/2 top-full z-10 w-72 max-w-[calc(100vw-2rem)] -translate-x-1/2 pt-2 opacity-0 transition group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100">
+                <p class="rounded-lg border border-slate-200 bg-white p-3 text-xs leading-relaxed text-slate-600 shadow-lg">
+                    Facebook Login is in Meta Dev Mode (requires Business Verification for public access). Please use <strong class="font-semibold">Google Login</strong>, the <strong class="font-semibold">Demo Account</strong>, or <strong class="font-semibold">Ask to whitelist your email</strong> to test.
+                </p>
+            </div>
+        </div>
     </div>
 
     <div class="mt-8 border-t border-slate-100 pt-6 text-center">
