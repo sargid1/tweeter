@@ -141,6 +141,7 @@
                         hasMore = false;
                     }
                     $.each(response.tweets, function(index, tweet) {
+                        console.log(tweet);
                         const $tweetElement = buildPostElement(tweet);
                         $('#feed').append($tweetElement);
                     });
@@ -156,12 +157,11 @@
             reply.querySelector('[data-replypost-content]').textContent = response.comment.comment_text;
             reply.querySelector('[data-replypost-user]').textContent = response.comment.user.firstname + ' ' + response.comment.user.lastname;
             reply.querySelector('[data-replypost-email]').textContent = response.comment.user.email;
-            profileImage = response.comment.user.profile;
+            profileImage = response.comment.user.profile_url;
             if (profileImage) {
-                reply.querySelector('[data-replypost-userimage]').src = '/storage/' + profileImage;
-            } else {
-                reply.querySelector('[data-replypost-userimage]').src = 'images/defaultuser.jpg';
+                reply.querySelector('[data-replypost-userimage]').src = profileImage;
             }
+
             return reply;
         }
 
@@ -209,11 +209,9 @@
             
             $clone.find('[data-action="reply"]').attr('data-post-comment-id', response.post_id);
 
-            profileImage = response.user.profile;
+            profileImage = response.user.profile_url;
             if (profileImage) {
-                $clone.find('[data-post-userimage]').attr('src', '/storage/' + profileImage);
-            } else {
-                $clone.find('[data-post-userimage]').attr('src', 'images/defaultuser.jpg');
+                $clone.find('[data-post-userimage]').attr('src', profileImage);
             }
             
             if (!response.can_delete) {
@@ -221,8 +219,8 @@
                 $clone.find('#post-options').remove();
             }
 
-            if (response.post_image) {
-                $clone.find('[data-post-image]').attr('src', '/storage/' + response.post_image);
+            if (response.image_url) {
+                $clone.find('[data-post-image]').attr('src', response.image_url);
                 $clone.find('[data-image-wrap]').removeClass('hidden').show();
             } else {
                 $clone.find('[data-image-wrap]').addClass('hidden');

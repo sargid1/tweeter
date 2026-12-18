@@ -17,11 +17,12 @@ class BaseService
     protected function getAuthDetails(): array
     {
         return [
-            'user_id'   => Auth::id(),
-            'email'     => Auth::user()->email,
-            'firstname' => Auth::user()->firstname,
-            'lastname'  => Auth::user()->lastname,
-            'profile'   => Auth::user()->profile,
+            'user_id'     => Auth::id(),
+            'email'       => Auth::user()->email,
+            'firstname'   => Auth::user()->firstname,
+            'lastname'    => Auth::user()->lastname,
+            'profile'     => Auth::user()->profile,
+            'profile_url' => Auth::user()->profile_url,
         ];
     }
 }

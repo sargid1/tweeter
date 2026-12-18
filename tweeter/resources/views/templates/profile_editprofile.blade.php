@@ -9,12 +9,12 @@
                     <form id="edit-profile-form" method="POST" action="" enctype="multipart/form-data" class="space-y-5">
                         @csrf
                         <div class="flex items-center gap-4">
-                            @if (filled(auth()->user()->profile))
+                            @if (filled(auth()->user()->profile_url))
                             
                                 {{-- <img id="profile-picture-preview" src="{{ asset('storage/' . $user->profile_picture) }}" alt="Profile picture preview" class="size-20 rounded-full object-cover ring-2 ring-slate-200"> --}}
                                 <img 
                                     id="profile-picture-preview" 
-                                    src="/storage/{{ auth()->user()->profile }}" 
+                                    src="{{ auth()->user()->profile_url }}" 
                                     alt="Profile picture preview" 
                                     class="size-20 rounded-full object-cover ring-2 ring-slate-200"
                                 >

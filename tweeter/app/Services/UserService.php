@@ -68,7 +68,7 @@ class UserService extends BaseService
                 if ($image) {
                     // Saves to storage/app/public/users/filename.jpg
                     // Returns "users/filename.jpg"
-                    $imagePath = $image->store('users', 'public');
+                    $imagePath = $image->store('users');
                     $createorUpdateData['profile'] = $imagePath;
 
                 // If removed image during update then set it to null if not dont update post_image

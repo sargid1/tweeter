@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Casts\Attribute;
 use App\Models\TweetUser;
 use App\Models\TweetPostLike;
 use App\Models\TweetPostComment;
+use Illuminate\Support\Facades\Storage;
 
 class TweetPost extends Model
 {
@@ -27,7 +28,7 @@ class TweetPost extends Model
     protected $keyType = 'int';
     
     // Exposes 'time_ago' automatically when converted to JSON or array
-    protected $appends = ['time_ago'];
+    protected $appends = ['time_ago', 'image_url'];
 
     protected $fillable = [
         'user_id',
@@ -50,6 +51,13 @@ class TweetPost extends Model
     {
         return Attribute::make(
             get: fn () => $this->created_at?->diffForHumans(),
+        );
+    }
+    
+    protected function imageUrl(): Attribute
+    {
+        return Attribute::get(
+            fn () => $this->post_image ? Storage::url($this->post_image) : null
         );
     }
     
