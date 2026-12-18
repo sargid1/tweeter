@@ -23,19 +23,11 @@
 
                 <article class="border-b border-slate-200 px-4 py-5" aria-labelledby="post-author" data-post data-post-id="{{ $post_details->post_id }}" data-author-name="{{ $post_details->user->firstname . ' ' . $post_details->user->lastname }}" data-liked="{{ $post_details->is_liked ? 'true' : 'false' }}" data-likes="{{ $post_details->likes_count }}">
                     <div class="flex items-start gap-3">
-                        @if (filled($post_details->user->profile))
                         <img 
-                            src="/storage/{{ $post_details->user->profile }}" 
+                            src="{{ $post_details->user->profile_url }}" 
                             alt="" 
                             class="size-11 shrink-0 rounded-full object-cover"
                         >
-                        @else
-                        <img 
-                            src="/images/defaultuser.jpg" 
-                            alt="" 
-                            class="size-11 shrink-0 rounded-full object-cover"
-                        >
-                        @endif
                         <div class="min-w-0 flex-1">
                             <a data-post-user href="/profile/{{$post_details->user_id}}">
                                 <p id="post-author" class="font-bold"> {{$post_details->user->firstname . ' ' . $post_details->user->lastname}}  
@@ -44,9 +36,9 @@
                             </a>
                             <p data-post-text class="mt-1 whitespace-pre-wrap text-[15px] leading-6">{{$post_details->post_text}}</p>
                             
-                            @if (filled($post_details->post_image))
+                            @if (filled($post_details->image_url ))
                             <img 
-                                src="/storage/{{ $post_details->post_image }}?auto=format&amp;fit=crop&amp;w=1200&amp;q=80'"
+                                src="{{ $post_details->image_url  }}?auto=format&amp;fit=crop&amp;w=1200&amp;q=80'"
                                 alt="Bookshelves inside a cozy bookshop" 
                                 class="mt-3 max-h-96 w-full rounded-2xl border border-slate-200 object-cover" 
                                 loading="lazy"
@@ -79,20 +71,11 @@
 
                 <form id="post-comment" class="border-b border-slate-200 px-4 py-4" aria-label="Write a reply">
                     <div class="flex gap-3">
-                    
-                        @if (filled(auth()->user()->profile))
-                            <img 
-                                src="/storage/{{ auth()->user()->profile }}" 
-                                alt="" 
-                                class="size-11 shrink-0 rounded-full object-cover"
-                            >
-                        @else
-                            <img 
-                                src="/images/defaultuser.jpg" 
-                                alt="" 
-                                class="size-11 shrink-0 rounded-full object-cover"
-                            >
-                        @endif
+                        <img 
+                            src="{{ auth()->user()->profile_url }}" 
+                            alt="" 
+                            class="size-11 shrink-0 rounded-full object-cover"
+                        >
                         <div class="min-w-0 flex-1">
                             <label for="inline-reply-text" class="sr-only">Write a reply</label>
                             <textarea id="inline-reply-text" name="comment_text" rows="2" maxlength="255" placeholder="Post your reply" class="w-full resize-none bg-transparent py-2 text-lg outline-none placeholder:text-slate-400"></textarea>
@@ -111,7 +94,7 @@
                             <div class="flex items-start gap-3">
                                 @if (filled($comment->user->profile))
                                     <img 
-                                        src="/storage/{{ $comment->user->profile }}" 
+                                        src="{{ $comment->user->profile_url }}" 
                                         alt="" 
                                         class="size-10 shrink-0 rounded-full object-cover"
                                     >

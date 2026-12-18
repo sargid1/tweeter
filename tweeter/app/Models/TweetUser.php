@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Casts\Attribute;
 
 class TweetUser extends Authenticatable
 {
@@ -37,6 +39,10 @@ class TweetUser extends Authenticatable
         'md5_sum',
     ];
 
+    protected $appends = [
+        'profile_url'
+    ];
+
     // 5. Hide sensitive fields from JSON responses
     protected $hidden = [
         'password',
@@ -51,7 +57,6 @@ class TweetUser extends Authenticatable
             'password'   => 'hashed',
         ];
     }
-
     // 7. Relationships (explicitly passing foreign key 'user_id' and local key 'user_id')
     public function posts(): HasMany
     {
@@ -66,5 +71,16 @@ class TweetUser extends Authenticatable
     public function likes(): HasMany
     {
         return $this->hasMany(TweetPostLike::class, 'user_id', 'user_id');
+    }
+
+    protected function profileUrl(): Attribute
+    {
+        return Attribute::get(function () {
+            if (! $this->profile) {
+                return asset('images/defaultuser.jpg'); // Optional fallback
+            }
+
+            return Storage::url($this->profile);
+        });
     }
 }

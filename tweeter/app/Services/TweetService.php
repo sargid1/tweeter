@@ -109,7 +109,7 @@ class TweetService extends BaseService
                 if ($image) {
                     // Saves to storage/app/public/tweets/filename.jpg
                     // Returns "tweets/filename.jpg"
-                    $imagePath = $image->store('tweets', 'public');
+                    $imagePath = $image->store('tweets');
                     $createorUpdateData['post_image'] = $imagePath;
 
                 // If removed image during update then set it to null if not dont update post_image

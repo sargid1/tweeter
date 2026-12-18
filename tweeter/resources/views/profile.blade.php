@@ -26,13 +26,13 @@
                         <div class="flex flex-col gap-5 sm:flex-row sm:items-center">
                             @if (filled(auth()->user()->profile) && auth()->id() === $user->user_id)
                                 <img
-                                    src="/storage/{{ auth()->user()->profile }}"
+                                    src="{{ auth()->user()->profile_url }}"
                                     alt="{{ $user->firstname }} {{ $user->lastname }}'s profile picture"
                                     class="size-24 shrink-0 rounded-full object-cover ring-4 ring-sky-100"
                                 >
                             @elseif(filled($user->profile))
                                 <img
-                                    src="/storage/{{ $user->profile }}"
+                                    src="{{ $user->profile_url }}"
                                     alt="{{ $user->firstname }} {{ $user->lastname }}'s profile picture"
                                     class="size-24 shrink-0 rounded-full object-cover ring-4 ring-sky-100"
                                 >
@@ -77,7 +77,7 @@
                                             alt="Image attached to post" 
                                             class="max-h-110 max-w-full w-auto object-contain rounded-lg" 
                                             loading="lazy" 
-                                            src="/storage/{{ auth()->user()->profile }}"
+                                            src="{{ auth()->user()->profile_url }}"
                                         >
                                     @else
                                         <img
