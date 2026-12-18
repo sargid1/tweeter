@@ -9,17 +9,19 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\SocialAuthController;
 
 // Default pages
-Route::get('register', function () {
-    return view('register');
-});
+Route::middleware('guest')->group(function () {
+    Route::get('/', function () {
+        return view('login');
+    })->name('login');
 
-// Default pages
-Route::get('/policy', function () {
-    return view('policy');
+    Route::get('/register', function () {
+        return view('register');
+    });
+
+    Route::get('/policy', function () {
+        return view('policy');
+    });
 });
-Route::get('/', function () {
-    return view('login');
-})->name('login');
 
 // User Routes
 Route::post('/logout', [TweetUserController::class, 'logoutUser']);
