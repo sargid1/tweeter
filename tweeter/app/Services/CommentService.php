@@ -32,28 +32,6 @@ class CommentService extends BaseService
         //
     }
 
-    
-    // public function getPostComments(int $post_id): Collection
-    // {
-    //     $authUserId = Auth::id();
-    //     return TweetPost::with([
-    //         'user', // Post author (userInfo)
-    //         'comments' => function ($query) {
-    //             $query->where('status', 1)
-    //                   ->orderBy('created_at', 'desc');
-    //         },
-    //         'comments.user', // Each comment's author
-    //     ])
-    //     ->withCount('likes')
-    //     ->when($authUserId, function ($query) use ($authUserId) {
-    //         $query->withExists([
-    //             'likes as is_liked' => fn ($q) => $q->where('user_id', $authUserId),
-    //         ]);
-    //     })
-    //     ->where('status', 1)
-    //     ->findOrFail($post_id);
-    // }
-
     public function createOrUpdateComment(array $request): TweetPostComment
     {
         try {
@@ -66,11 +44,11 @@ class CommentService extends BaseService
                 $this->md5_sum = $this->buildMd5sum($request, $this->md5_fields);
 
                 $createorUpdateData = [
-                        'user_id' => $request['user_id'],
-                        'post_id' => $request['post_id'],
+                        'user_id'      => $request['user_id'],
+                        'post_id'      => $request['post_id'],
                         'comment_text' => $request['comment_text'] ?? null,
-                        'status' => $request['status'] ?? 1,
-                        'md5_sum' => $this->md5_sum
+                        'status'       => $request['status'] ?? 1,
+                        'md5_sum'      => $this->md5_sum
                 ];
 
                 $comment_id = TweetPostComment::updateOrCreate(

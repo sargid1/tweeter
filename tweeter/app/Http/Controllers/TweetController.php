@@ -29,52 +29,11 @@ class TweetController extends Controller
         ], 200);
     }
 
-    public function search(Request $request)
-    {
-        $validated = $request->validate([
-            'q' => ['nullable', 'string', 'max:100'],
-            'limit' => ['sometimes', 'integer', 'min:1', 'max:10'],
-        ]);
-
-        $term = trim($validated['q'] ?? '');
-        $limit = (int) ($validated['limit'] ?? 5);
-
-        if ($term === '') {
-            return response()->json(['users' => [], 'posts' => []]);
-        }
-
-        $pattern = '%' . $term . '%';
-
-        $users = TweetUser::query()
-            ->select(['user_id', 'firstname', 'lastname', 'profile'])
-            ->where(function ($query) use ($pattern) {
-                $query->where('firstname', 'like', $pattern)
-                    ->orWhere('lastname', 'like', $pattern);
-            })
-            ->orderBy('firstname')
-            ->limit($limit)
-            ->get();
-
-        $posts = TweetPost::query()
-            ->select(['post_id', 'user_id', 'post_text'])
-            ->with('user:user_id,firstname,lastname')
-            ->where('status', 1)
-            ->where('post_text', 'like', $pattern)
-            ->orderByDesc('created_at')
-            ->limit($limit)
-            ->get();
-
-        return response()->json([
-            'users' => $users,
-            'posts' => $posts,
-        ]);
-    }
-
     public function getPostDetailsComments(int $post_id)
     {
         $post_details = $this->tweetService->getPostDetailsComments($post_id);
-        // return $post_details;
-        return view('post_details', ['post_details' => $post_details]);
+        return view(
+            'post_details', ['post_details' => $post_details]);
     }
 
     // Insert or Update

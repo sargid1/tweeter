@@ -99,10 +99,10 @@ class TweetService extends BaseService
                 $this->user_id = Auth::id();
 
                 $createorUpdateData = [
-                        'user_id' => $this->user_id,
+                        'user_id'   => $this->user_id,
                         'post_text' => $tweetData['post_text'] ?? null,
-                        'status' => $tweetData['status'] ?? 1,
-                        'md5_sum' => $this->md5_sum
+                        'status'    => $tweetData['status'] ?? 1,
+                        'md5_sum'   => $this->md5_sum
                 ];
                 
                 // If theres image from form input then save

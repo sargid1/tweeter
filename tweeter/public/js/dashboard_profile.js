@@ -33,6 +33,10 @@
 
         // Body on load, fetch initial data
         loadTweets(profile_user_id);
+        $('#for-you-button').on('click', function (e) {
+            e.preventDefault();
+            $('html, body').animate({ scrollTop: 0 }, 500);
+        });
 
         // Trigger load when scrolling within 200px of the bottom
         $(window).on('scroll', function () {

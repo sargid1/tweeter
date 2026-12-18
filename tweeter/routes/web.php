@@ -4,6 +4,7 @@ use App\Http\Controllers\TweetController;
 use App\Http\Controllers\TweetLikeController;
 use App\Http\Controllers\TweetUserController;
 use App\Http\Controllers\TweetCommentController;
+use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\Auth\SocialAuthController;
 
@@ -28,9 +29,10 @@ Route::post('/services/createOrUpdateTweet', [TweetController::class, 'createOrU
 Route::get('/dashboard', [TweetController::class, 'index']);
 Route::get('/services/getAllTweets', [TweetController::class, 'getAllTweets']);
 Route::get('/services/getUserTweets', [TweetController::class, 'getUserTweets']);
-Route::get('/services/search', [TweetController::class, 'search'])->name('search');
 Route::post('/services/hideOrDeleteTweet', [TweetController::class, 'hideOrDeleteTweet']);
 Route::get('/post/{post_id}', [TweetController::class, 'getPostDetailsComments']);
+
+Route::get('/services/search', [SearchController::class, 'search'])->name('search');
 
 // Comment routes
 Route::post('/services/createOrUpdateComment', [TweetCommentController::class, 'createOrUpdateComment']);

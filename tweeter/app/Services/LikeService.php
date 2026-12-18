@@ -35,7 +35,7 @@ class LikeService extends BaseService
         $createorUpdateData = [
                 'user_id' => $this->user_id,
                 'post_id' => $request['post_id'],
-                'status' => $request['status'],
+                'status'  => $request['status'],
                 'md5_sum' => $this->md5_sum
         ];
 
