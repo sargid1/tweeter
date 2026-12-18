@@ -19,7 +19,7 @@ Architecture & Tech Stack
 Local Setup
 
 1. Clone the repository:bash
-git clone [https://github.com/yourusername/your-repo-name](https://github.com/sargid1/tweeter).git
+git clone [https://github.com/sargid1/tweeter](https://github.com/sargid1/tweeter).git
 cd your-repo-name
 Use code with caution.
 
