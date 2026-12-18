@@ -18,26 +18,36 @@ Architecture & Tech Stack
 
 Local Setup
 
-1. Clone the repository:bash
-git clone [https://github.com/sargid1/tweeter](https://github.com/sargid1/tweeter).git
+1. Clone the repository
+
+bash
+git clone [https://github.com/sargid1/tweeter.git](https://github.com/sargid1/tweeter.git)
 cd your-repo-name
 Use code with caution.
 
-2. Install PHP dependencies:bash
+2. Install PHP dependencies
+
+bash
 composer install
 Use code with caution.
 
-3. Configure environment variables:bash
+3. Configure environment variables
+
+bash
 cp .env.example .env
 php artisan key:generate
 Use code with caution.
 Update .env with your MySQL credentials, GOOGLE_CLIENT_ID/SECRET, and FACEBOOK_CLIENT_ID/SECRET.
 
-4. Run migrations and link storage:bash
+4. Run migrations and link storage
+
+bash
 php artisan migrate
 php artisan storage:link
 Use code with caution.
 
-5. Start the local server:bash
+5. Start the local server
+
+bash
 php artisan serve
 Use code with caution.
