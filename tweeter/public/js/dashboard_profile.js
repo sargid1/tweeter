@@ -155,7 +155,7 @@
         function buildReplyElement(response) {
             var reply = document.getElementById('reply-template').content.firstElementChild.cloneNode(true);
             reply.querySelector('[data-replypost-content]').textContent = response.comment.comment_text;
-            reply.querySelector('[data-replypost-user]').textContent = response.comment.user.firstname + ' ' + response.comment.user.lastname;
+            reply.querySelector('[data-replypost-user]').textContent = response.comment.user.firstname + ' ' + (response.comment.user.lastname ?? '');
             reply.querySelector('[data-replypost-email]').textContent = response.comment.user.email;
             profileImage = response.comment.user.profile_url;
             if (profileImage) {

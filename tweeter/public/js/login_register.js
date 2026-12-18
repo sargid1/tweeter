@@ -1,6 +1,6 @@
     $(function () {
         const passwordMismatchToast = document.getElementById('error-toast');
-        let passwordMismatchToastTimeout;
+        let toastTimeout;
 
         $(document).on('click', '.social-popup-btn', function (e) {
             e.preventDefault();
@@ -49,7 +49,7 @@
                 data: formData,  
                 success: function(response) {
                     if (response.code === 200) {
-                        showSuccessPrompt(response.message);
+                        showToast('success-toast', response.message);
                         // Optionally, you can redirect the user after a short delay
                         setTimeout(function () {
                             window.location.href = '/dashboard'; // Redirect to dashboard or any other page
