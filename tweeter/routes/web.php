@@ -12,6 +12,11 @@ use App\Http\Controllers\Auth\SocialAuthController;
 Route::get('register', function () {
     return view('register');
 });
+
+// Default pages
+Route::get('/policy', function () {
+    return view('policy');
+});
 Route::get('/', function () {
     return view('login');
 })->name('login');
