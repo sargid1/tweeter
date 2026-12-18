@@ -1,17 +1,21 @@
 <?php
 
+use App\Http\Controllers\Auth\SocialAuthController;
+use App\Http\Controllers\SearchController;
+use App\Http\Controllers\TweetCommentController;
 use App\Http\Controllers\TweetController;
 use App\Http\Controllers\TweetLikeController;
 use App\Http\Controllers\TweetUserController;
-use App\Http\Controllers\TweetCommentController;
-use App\Http\Controllers\SearchController;
 use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\Auth\SocialAuthController;
 
 // Default pages
 Route::get('register', function () {
     return view('register');
 });
+Route::get('/policy', function () {
+    return view('policy');
+})->name('policy');
+
 Route::get('/', function () {
     return view('login');
 })->name('login');
@@ -50,4 +54,3 @@ Route::get('/auth/{provider}/redirect', [SocialAuthController::class, 'redirect'
 Route::get('/auth/{provider}/callback', [SocialAuthController::class, 'callback'])
     ->whereIn('provider', ['google', 'facebook'])
     ->name('social.callback');
-
